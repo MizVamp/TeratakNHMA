@@ -35,7 +35,7 @@ nav button{flex:0 0 auto;min-width:68px;background:none;color:var(--soft);font-s
 nav button b{display:block;font-size:22px;font-weight:400}nav button.on{background:var(--accent2);color:var(--ink)}
 .cath{font-weight:700;margin-top:14px;font-size:15px}
 select.mini{width:auto;max-width:44px;padding:4px;font-size:12px;border-radius:10px}
-select.rs{width:auto;padding:6px 10px;font-size:14px;border-radius:12px}
+select.rs{width:auto;padding:3px 6px;font-size:12px;border-radius:10px;border-width:1px}
 .item button.ghost{font-size:12px;padding:6px 8px;margin:2px 0}
 .item button.pick{background:var(--accent);color:#fff}
 .empty{color:var(--soft);text-align:center;padding:14px}
@@ -155,11 +155,11 @@ async function start(){
 function init(){if(!sess){showLogin();return}render();start()}
 var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 function evItem(e,del){
-  var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${true?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
+  var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
   return `<div class="item"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
 function listHtml(k){
   var a=S[k];if(!a.length&&k!="events")return '<div class="empty">Nothing here yet 😺</div>';
-  if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
+  if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return (me?'':`<p><small>Who are you? (so you can answer for yourself)</small></p><div class="row"><button class="ghost" onclick="setMe('1')">${esc(S.cfg.n1)}</button><button class="ghost" onclick="setMe('2')">${esc(S.cfg.n2)}</button></div>`)+(l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>')}
   if(k=="exp")return a.map(x=>`<div class="item"><span>${esc(x.t)}</span><b>${esc(S.cfg.cur)}${Number(x.a).toFixed(2)}</b><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join("");
   if(k=="notes")return a.slice().reverse().map(x=>`<div class="note">${esc(x.t)}<br><small>${esc(x.date)}</small><button class="x" onclick="del('notes','${x.id}')">✕</button></div>`).join("");
   if(k=="chat")return a.slice(-100).map(x=>`<div class="bub ${x.by==me?'me':''}"><small>${esc(who(x.by))}</small>${esc(x.t)}</div>`).join("");
@@ -209,20 +209,20 @@ function draw(){
 }
 function home(){
   var c=S.cfg,tot=S.exp.reduce((s,x)=>s+Number(x.a||0),0),t=todayStr();
-  var up=S.events.filter(e=>e.date>=t).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||""))).slice(0,3);
+  var l7=(()=>{var d=new Date();d.setDate(d.getDate()+7);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
+  var up=S.events.filter(e=>e.date>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
   var n=S.notes.length?S.notes[S.notes.length-1]:null;
-  var lim=(()=>{var d=new Date();d.setDate(d.getDate()+3);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
-  var ds=S.tasks.filter(x=>!x.d&&x.due&&x.due<=lim).sort((p,q)=>p.due.localeCompare(q.due)).slice(0,4);
+  var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")).concat(S.tasks.filter(x=>x.d));var more=tk.length>8;tk=tk.slice(0,8);
   var tile=(i,a)=>`<div class="tile">${i}<br><b>${cnt(a)} done</b><div class="bar"><i style="width:${pct(a)}%"></i></div></div>`;
   return `<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>${esc(c.title)} 🏡</h1><div style="font-size:14px;line-height:1.5;margin-right:44px">Be mindful of Allah—in Whose Name you appeal to one another—and ˹honour˺ family ties. Surely Allah is ever Watchful over you. <b>(4:1)</b></div><span class="pill">💑 Shared home</span><div class="cats">🐱🐾</div></div>
   <div class="card"><small style="letter-spacing:.15em;font-weight:700">WELCOME HOME 💙</small><h2 style="font-size:22px;margin-top:4px">Hello, ${esc(c.n1)} &amp; ${esc(c.n2)}! 🌷</h2><small>Let’s make today a cozy day. 😸</small>
   <div class="row">${tile("✅ Tasks",S.tasks)}${tile("🥦 Groceries",S.groc)}</div><div class="row">${tile("🛍️ Shopping",S.shop)}<div class="tile">💸 Spending<br><b>${esc(c.cur)}${tot.toFixed(2)}</b></div></div></div>
-  ${ds.length?`<div class="card"><h2>⏰ Due soon</h2>${ds.map(x=>`<div class="item"><span>${esc(x.t)}<span class="badge">${esc(who(x.w))}</span>${dueB(x)}</span></div>`).join("")}</div>`:""}
-  <div class="card"><h2>📅 Coming up</h2>${up.length?up.map(e=>evItem(e,0)).join(""):'<div class="empty">No events yet 😺</div>'}</div>
+  <div class="card"><h2>✅ Tasks</h2>${tk.length?tk.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('tasks','${x.id}')"><span>${esc(x.t)}<span class="badge">${esc(who(x.w))}</span>${dueB(x)}</span></div>`).join(""):'<div class="empty">No tasks yet 😺</div>'}${more?`<button class="ghost" style="margin-top:10px" onclick="go('tasks')">See all tasks</button>`:''}</div>
+  <div class="card"><h2>📅 Next 7 days</h2>${up.length?up.map(e=>evItem(e,0)).join(""):'<div class="empty">Nothing in the next 7 days 😺</div>'}${me?'':`<p><small>Who are you? (so you can answer for yourself)</small></p><div class="row"><button class="ghost" onclick="setMe('1')">${esc(c.n1)}</button><button class="ghost" onclick="setMe('2')">${esc(c.n2)}</button></div>`}</div>
   <div class="card"><h2>📌 Latest note</h2>${n?`<div class="note">${esc(n.t)}<br><small>${esc(n.date)}</small></div>`:'<div class="empty">No notes yet</div>'}</div>`;
 }
 function go(t){tab=t;render();window.scrollTo(0,0)}
-function setR(id,p,v){if(!db||!canWrite)return;run(db.doc("events/"+id).update({["r"+p]:v}))}
+function setR(id,p,v){if(!db||!canWrite)return;if(me!=p){msg("Only "+esc(who(p))+" can change this answer 💙");return}run(db.doc("events/"+id).update({["r"+p]:v}))}
 function setMe(v){me=v;try{v?localStorage.setItem("cozyme",v):localStorage.removeItem("cozyme")}catch(e){}render()}
 async function run(p){try{await p}catch(e){msg("Couldn’t save that 😿 "+esc((e&&e.message)||""))}}
 function add(){
