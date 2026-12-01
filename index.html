@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teratak NHMA</title>
+<style>
+:root{--bg:#eef7ff;--card:#fff;--ink:#1f3a5a;--soft:#6b86a6;--accent:#6bb6f2;--accent2:#cfe8fb;--tile:#e3f2ff;--hero1:#bfe1fb;--hero2:#e6f4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a26;--card:#182535;--ink:#e6f1fc;--soft:#8fa8c4;--accent:#7cc2f7;--accent2:#27415c;--tile:#203249;--hero1:#2a4663;--hero2:#1b2d42}}
+:root[data-theme="dark"]{--bg:#101a26;--card:#182535;--ink:#e6f1fc;--soft:#8fa8c4;--accent:#7cc2f7;--accent2:#27415c;--tile:#203249;--hero1:#2a4663;--hero2:#1b2d42}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{padding:14px 14px 110px;max-width:520px;margin:auto}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-radius:28px;padding:20px;position:relative}
+.hero small{letter-spacing:.15em;font-weight:700;font-size:11px;color:var(--soft)}
+.hero h1{margin:6px 0;font-size:28px}.hero .cats{position:absolute;right:16px;top:14px;font-size:34px}
+.pill{display:inline-block;background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;margin-top:8px}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:18px}
+.note{background:var(--tile);border-radius:18px;padding:12px;margin-top:8px}
+small{color:var(--soft)}
+.row{display:flex;gap:10px;margin-top:8px}.tile{flex:1;background:var(--tile);border-radius:18px;padding:12px;font-size:14px}
+.bar{height:8px;border-radius:9px;background:var(--accent2);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+input,textarea,select{width:100%;border:2px solid var(--accent2);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:inherit;margin-top:0}
+button{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;border-radius:14px;padding:12px 16px}
+button.ghost{background:var(--accent2);color:var(--ink);padding:8px 12px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--accent2)}
+.item>span{flex:1}.done>span{text-decoration:line-through;opacity:.5}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.x{background:none;color:var(--soft);padding:4px 8px}
+.badge{font-size:11px;background:var(--accent2);color:var(--ink);border-radius:99px;padding:2px 8px;margin-left:6px;font-weight:600}
+.badge.u{background:#ffd9d9;color:#8a1f1f}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;overflow-x:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--accent2)}
+nav button{flex:0 0 auto;min-width:68px;background:none;color:var(--soft);font-size:11px;padding:6px 4px;border-radius:14px}
+nav button b{display:block;font-size:22px;font-weight:400}nav button.on{background:var(--accent2);color:var(--ink)}
+.cath{font-weight:700;margin-top:14px;font-size:15px}
+select.mini{width:auto;max-width:44px;padding:4px;font-size:12px;border-radius:10px}
+select.rs{width:auto;padding:6px 10px;font-size:14px;border-radius:12px}
+.item button.ghost{font-size:12px;padding:6px 8px;margin:2px 0}
+.item button.pick{background:var(--accent);color:#fff}
+.empty{color:var(--soft);text-align:center;padding:14px}
+.banner{background:var(--accent2);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px}
+.calh{display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.wd{font-style:normal;text-align:center;color:var(--soft);font-size:12px}
+.day{background:var(--tile);color:var(--ink);padding:6px 0;border-radius:12px;font-weight:600;height:46px}
+.day.sel{background:var(--accent);color:#fff}.day.today{outline:2px solid var(--accent)}
+.dt{display:block;width:7px;height:7px;border-radius:50%;margin:3px auto 0}.dt.r{background:#ef5b5b}.dt.b{background:var(--accent)}.sel .dt.b{background:#fff}
+.chat{max-height:50vh;overflow-y:auto}
+.bub{max-width:80%;padding:8px 12px;border-radius:16px;margin:6px 0;background:var(--tile)}
+.bub.me{margin-left:auto;background:var(--accent);color:#fff}.bub small{display:block;opacity:.75;font-size:11px;color:inherit}
+</style>
+</head>
+<body>
+<main><div id="banner"></div><div id="app"></div></main>
+<nav id="nav"></nav>
+<script>
+var TABS=[["home","🏠","Home"],["tasks","✅","Tasks"],["events","📅","Calendar"],["groc","🥦","Groceries"],["shop","🛍️","Shopping"],["exp","💰","Expenses"],["notes","📝","Notes"],["chat","💬","Chat"],["fam","🐱","Family"]];
+var COLS=["tasks","events","groc","shop","exp","notes","chat"];
+var dueB=x=>{if(!x.due)return "";var t=todayStr(),late=!x.d&&x.due<t;return `<span class="badge ${late?'u':''}">${late?"⚠️ Overdue · ":x.due==t?"⏰ Today · ":"📅 "}${fd(x.due)}</span>`};
+var CATS=[
+{id:"pets",n:"🐱 Cat & Pet",k:"cat|kitten|litter|pet|whiskas|kibble|dog|me-o|royal canin|makanan kucing|pasir kucing"},
+{id:"clean",n:"🧼 Laundry & Cleaning",k:"detergent|laundry|softener|fabric|bleach|dish|cleaner|floor|mop|sponge|disinfect|clorox|downy|dettol|toilet clean|pencuci|pelembut|sabun basuh"},
+{id:"skin",n:"🧴 Skincare & Body",k:"skincare|moisturi|serum|sunscreen|cleanser|toner|lotion|shampoo|conditioner|soap|body wash|toothpaste|toothbrush|mouthwash|deodorant|razor|makeup|lipstick|face|facial|hand wash|sabun|syampu|pad|tampon|diaper|cotton bud|perfume"},
+{id:"meat",n:"🥩 Meat & Seafood",k:"chicken|beef|lamb|mutton|pork|meat|fish|salmon|prawn|shrimp|squid|crab|sausage|bacon|ham|tuna|nugget|ayam|daging|ikan|udang|sotong|kambing"},
+{id:"veg",n:"🥦 Fruits & Veggies",k:"apple|banana|orange|grape|mango|lemon|lime|berr|melon|papaya|pineapple|avocado|tomato|onion|garlic|ginger|potato|carrot|cabbage|broccoli|spinach|lettuce|cucumber|chili|chilli|veg|fruit|salad|mushroom|corn|pumpkin|eggplant|coriander|celery|epal|pisang|oren|bawang|sayur|buah|cili|kangkung|timun|halia|kentang|lobak|serai|daun"},
+{id:"dairy",n:"🥛 Dairy & Eggs",k:"milk|cheese|yogurt|yoghurt|butter|cream|egg|susu|telur|mentega|keju|dutch lady"},
+{id:"bake",n:"🍞 Bakery",k:"bread|bun|roti|cake|toast|tortilla|croissant|bagel|muffin"},
+{id:"drink",n:"🥤 Drinks",k:"water|juice|coffee|tea|soda|cola|drink|teh|kopi|milo|beer|wine|syrup|mineral|sirap"},
+{id:"snack",n:"🍿 Snacks",k:"chip|biscuit|cookie|chocolate|candy|snack|nut|popcorn|keropok|coklat|gummy|cracker|ice cream"},
+{id:"pantry",n:"🍚 Pantry",k:"rice|noodle|pasta|flour|sugar|salt|oil|sauce|spice|bean|lentil|oat|cereal|beras|mee|tepung|gula|garam|minyak|kicap|santan|sardine|canned|honey|jam|maggi|vinegar|cuka|paste|sambal|curry|kari|soup|stock|spaghetti|macaroni"},
+{id:"home",n:"🧻 Household",k:"tissue|toilet|paper|trash|garbage|foil|wrap|battery|bulb|candle|tisu|plastic|bag|napkin|towel|zip"},
+{id:"other",n:"🛒 Other",k:"$^"}];
+var classify=t=>{t=String(t).toLowerCase();for(var c of CATS){if(c.id!="other"&&new RegExp("\\b("+c.k+")").test(t))return c.id}return "other"};
+function setCat(id,c){if(db&&canWrite)run(db.doc("groc/"+id).update({cat:c}))}
+var tab="home",db=null,canWrite=true,me=null;
+var S={cfg:{title:"Teratak NHMA",n1:"Wifey",n2:"Hubby",cur:"$"},tasks:[],events:[],groc:[],shop:[],exp:[],notes:[],chat:[]};
+var now=new Date(),cm={y:now.getFullYear(),m:now.getMonth()},sel="";
+try{me=localStorage.getItem("cozyme")}catch(e){}
+var $=i=>document.getElementById(i);
+var esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+var pad=n=>String(n).padStart(2,"0");
+var todayStr=()=>{var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+sel=todayStr();
+var fd=s=>{try{return new Date(s+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}catch(e){return s}};
+var pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
+var cnt=a=>a.filter(x=>x.d).length+"/"+a.length;
+var who=w=>w=="1"?S.cfg.n1:w=="2"?S.cfg.n2:"Anyone";
+var msg=t=>{$("banner").innerHTML=t?'<div class="banner">'+t+'</div>':""};
+var SB="https://ewmpspjmzocrkszzvchv.supabase.co",KEY="sb_publishable_-rjoUX_dwHKy8HVB5xRfPA_C_zUuYq3";
+var sess=null,cache={},ls={},sig={},loaded=false,started=false;
+try{sess=JSON.parse(localStorage.getItem("cozysess")||"null")}catch(e){}
+function saveSess(x){sess=x;try{x?localStorage.setItem("cozysess",JSON.stringify(x)):localStorage.removeItem("cozysess")}catch(e){}}
+async function tokenReq(body,grant){
+  var r=await fetch(SB+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Login failed");
+  saveSess({refresh_token:j.refresh_token,access_token:j.access_token,exp:Date.now()/1000+(j.expires_in||3600)});
+}
+async function tok(){
+  if(!sess)throw new Error("Please sign in");
+  if(sess.exp-Date.now()/1000<90){try{await tokenReq({refresh_token:sess.refresh_token},"refresh_token")}catch(e){saveSess(null);showLogin();throw e}}
+  return sess.access_token;
+}
+async function api(path,o){
+  o=o||{};var t=await tok();
+  var r=await fetch(SB+"/rest/v1/"+path,{method:o.method||"GET",headers:Object.assign({apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},o.headers||{}),body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status==401){saveSess(null);showLogin();throw new Error("Please sign in again")}
+  var tx=await r.text();if(!r.ok)throw new Error(tx.slice(0,150));
+  return tx?JSON.parse(tx):null;
+}
+var uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{var r=Math.random()*16|0;return(c=="x"?r:(r&3|8)).toString(16)});
+var isU=x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x||"");
+var rowsOf=k=>Object.values(cache).filter(r=>r.kind==k);
+var notify=k=>(ls[k]||[]).forEach(f=>f());
+async function fetchAll(){
+  var rows=await api("items?select=id,kind,data&order=created_at.asc");
+  cache={};rows.forEach(r=>cache[r.id]=r);
+  ["tasks","events","groc","shop","exp","notes","chat","settings"].forEach(k=>{var x=JSON.stringify(rowsOf(k));if(sig[k]!==x){sig[k]=x;notify(k)}});
+  loaded=true;
+}
+var DB={
+  collection:k=>({
+    onSnapshot:(cb)=>{var f=()=>cb({docs:rowsOf(k).map(r=>({id:r.id,data:()=>r.data}))});(ls[k]=ls[k]||[]).push(f);if(loaded)f()},
+    doc:()=>DB.doc(k+"/"+uid())}),
+  doc:path=>{var k=path.split("/")[0],id=path.split("/")[1];return{
+    id:id,
+    onSnapshot:(cb)=>{var f=()=>{var r=rowsOf("settings")[0];cb({exists:!!r,data:()=>r?r.data:{}})};(ls.settings=ls.settings||[]).push(f);if(loaded)f()},
+    set:async o=>{
+      if(k=="settings"){var r=rowsOf("settings")[0];
+        if(r){r.data=o;notify("settings");await api("items?id=eq."+r.id,{method:"PATCH",body:{data:o}})}
+        else{var n=uid();cache[n]={id:n,kind:"settings",data:o};notify("settings");await api("items",{method:"POST",body:{id:n,kind:"settings",data:o}})}
+      }else{var n2=isU(id)?id:uid();cache[n2]={id:n2,kind:k,data:o};notify(k);
+        await api("items?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:{id:n2,kind:k,data:o}})}
+      await fetchAll()},
+    update:async p=>{var r=cache[id];if(r){r.data=Object.assign({},r.data,p);notify(k)}
+      await api("rpc/patch_item",{method:"POST",body:{p_id:id,p_patch:p}});await fetchAll()},
+    delete:async()=>{delete cache[id];notify(k);await api("items?id=eq."+id,{method:"DELETE"});await fetchAll()}
+  }}
+};
+function sub(k){db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ts||0)-(b.ts||0));draw()})}
+function showLogin(){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>Teratak NHMA 🏡</h1><div class="cats">🐱🐾</div></div><div class="card"><h2>Sign in 💙</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:8px" onkeydown="if(event.key=='Enter')login()"><button style="margin-top:12px" onclick="login()">Sign in</button></div>`;
+}
+async function login(){try{await tokenReq({email:$("em").value.trim(),password:$("pw").value},"password");msg("");render();start()}catch(e){msg("Couldn’t sign in 😿 "+esc(e.message))}}
+function logout(){saveSess(null);location.reload()}
+async function start(){
+  if(started)return;db=DB;
+  try{await fetchAll()}catch(e){msg("Couldn’t load shared data 😿 "+esc(e.message));return}
+  started=true;COLS.forEach(sub);
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists)S.cfg=Object.assign(S.cfg,s.data());if(tab!="fam")render()});
+  setInterval(()=>{if(!document.hidden)fetchAll().catch(()=>{})},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchAll().catch(()=>{})});
+}
+function init(){if(!sess){showLogin();return}render();start()}
+var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
+function evItem(e,del){
+  var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${true?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
+  return `<div class="item"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+function listHtml(k){
+  var a=S[k];if(!a.length&&k!="events")return '<div class="empty">Nothing here yet 😺</div>';
+  if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
+  if(k=="exp")return a.map(x=>`<div class="item"><span>${esc(x.t)}</span><b>${esc(S.cfg.cur)}${Number(x.a).toFixed(2)}</b><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join("");
+  if(k=="notes")return a.slice().reverse().map(x=>`<div class="note">${esc(x.t)}<br><small>${esc(x.date)}</small><button class="x" onclick="del('notes','${x.id}')">✕</button></div>`).join("");
+  if(k=="chat")return a.slice(-100).map(x=>`<div class="bub ${x.by==me?'me':''}"><small>${esc(who(x.by))}</small>${esc(x.t)}</div>`).join("");
+  if(k=="groc"){return CATS.map(c=>{var g=a.filter(x=>(x.cat||classify(x.t))==c.id);g=g.filter(x=>!x.d).concat(g.filter(x=>x.d));if(!g.length)return "";
+    return `<div class="cath">${c.n}</div>`+g.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('groc','${x.id}')"><span>${esc(x.t)}</span><select class="mini" onchange="setCat('${x.id}',this.value)">${CATS.map(z=>`<option value="${z.id}" ${z.id==c.id?'selected':''}>${z.n}</option>`).join("")}</select><button class="x" onclick="del('groc','${x.id}')">✕</button></div>`).join("")}).join("")}
+  var open=k=="tasks"?a.slice().sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")):a;open=open.filter(x=>!x.d).concat(open.filter(x=>x.d));
+  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<span class="badge">'+esc(who(x.w))+'</span>'+dueB(x):''}</span><button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
+}
+function calGrid(){
+  var y=cm.y,m=cm.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=todayStr(),by={};
+  S.events.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+  var h=`<div class="calh"><button class="ghost" onclick="mv(-1)">‹</button><b>${new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="ghost" onclick="mv(1)">›</button></div><div class="grid">`+["S","M","T","W","T","F","S"].map(d=>`<i class="wd">${d}</i>`).join("");
+  for(var i=0;i<first;i++)h+="<i></i>";
+  for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m+1)+"-"+pad(d),ev=by[ds]||[];
+    var dot=ev.length?`<span class="dt b"></span>`:'<span class="dt"></span>';
+    h+=`<button class="day ${ds==sel?'sel':''} ${ds==t?'today':''}" onclick="pick('${ds}')">${d}${dot}</button>`}
+  return h+"</div>";
+}
+function mv(n){cm.m+=n;if(cm.m<0){cm.m=11;cm.y--}if(cm.m>11){cm.m=0;cm.y++}$("cal").innerHTML=calGrid()}
+function pick(ds){sel=ds;$("cal").innerHTML=calGrid();$("seld").textContent=fd(sel);$("list").innerHTML=listHtml("events")}
+var NAMES={tasks:["✅","Tasks","Add a task or chore…"],groc:["🥦","Groceries","Add a grocery item…"],shop:["🛍️","Shopping","Add something to buy…"],exp:["💰","Expenses","What was it for?"],notes:["📝","Our Notes","Write a note…"]};
+function render(){
+  var h="",c=S.cfg;
+  if(tab=="home")h=home();
+  else if(tab=="fam")h=`<div class="card"><h2>🐱 Family settings</h2><p>Home name</p><input id="f0" value="${esc(c.title)}"><p>Name 1</p><input id="f1" value="${esc(c.n1)}"><p>Name 2</p><input id="f2" value="${esc(c.n2)}"><p>Currency symbol</p><input id="f3" value="${esc(c.cur)}"><button style="margin-top:12px" onclick="saveFam()">Save 💙</button> <button class="ghost" onclick="logout()">Sign out</button></div>
+  <div class="card"><h2>💾 Backup</h2><button onclick="backup()">Download backup</button><div id="bk"></div><p><small>Restore (adds everything back, nothing is erased)</small></p><input type="file" accept=".json,application/json" onchange="restoreFile(this)"><textarea id="rt" rows="3" placeholder="…or paste backup text here" style="margin-top:8px"></textarea><button class="ghost" style="margin-top:8px" onclick="doRestore($('rt').value)">Restore from text</button></div>`;
+  else if(tab=="events")h=`<div class="card"><h2>📅 Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div>`;
+  else if(tab=="chat"){
+    h=`<div class="card"><h2>💬 Chat</h2>`;
+    if(!me)h+=`<p>Who are you?</p><div class="row"><button onclick="setMe('1')">${esc(c.n1)}</button><button onclick="setMe('2')">${esc(c.n2)}</button></div></div>`;
+    else h+=`<div id="list" class="chat">${listHtml("chat")}</div><div class="row"><input id="inp" placeholder="Say something…" onkeydown="if(event.key=='Enter')add()"><button onclick="add()">Send</button></div><button class="x" onclick="setMe(null)">Not ${esc(who(me))}?</button></div>`}
+  else{var n=NAMES[tab];h=`<div class="card"><h2>${n[0]} ${n[1]}</h2>`;
+    if(tab=="notes")h+=`<textarea id="inp" rows="3" placeholder="${n[2]}"></textarea><button style="margin-top:8px" onclick="add()">Save note</button>`;
+    else if(tab=="exp")h+=`<input id="inp" placeholder="${n[2]}"><div class="row"><input id="amt" type="number" step="0.01" placeholder="Amount"><button onclick="add()">Add</button></div>`;
+    else if(tab=="tasks")h+=`<input id="inp" placeholder="${n[2]}"><div class="row"><select id="who"><option value="any">Anyone</option><option value="1">${esc(c.n1)}</option><option value="2">${esc(c.n2)}</option></select><input id="due" type="date" title="Due date"></div><small>Due date is optional</small><br><button style="margin-top:8px" onclick="add()">Add</button>`;
+    else h+=`<div class="row"><input id="inp" placeholder="${n[2]}" style="margin-top:0"><button onclick="add()">Add</button></div>`;
+    h+=`<div id="list">${listHtml(tab)}</div></div>`}
+  $("app").innerHTML=h;
+  $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("");
+  var l=$("list");if(l&&tab=="chat")l.scrollTop=l.scrollHeight;
+}
+function draw(){
+  if(tab=="home")$("app").innerHTML=home();
+  else if(tab=="events"&&$("cal")){$("cal").innerHTML=calGrid();$("list").innerHTML=listHtml("events")}
+  else if(tab=="chat"&&$("list")){var l=$("list");l.innerHTML=listHtml("chat");l.scrollTop=l.scrollHeight}
+  else if(tab!="fam"&&$("list"))$("list").innerHTML=listHtml(tab);
+}
+function home(){
+  var c=S.cfg,tot=S.exp.reduce((s,x)=>s+Number(x.a||0),0),t=todayStr();
+  var up=S.events.filter(e=>e.date>=t).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||""))).slice(0,3);
+  var n=S.notes.length?S.notes[S.notes.length-1]:null;
+  var lim=(()=>{var d=new Date();d.setDate(d.getDate()+3);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
+  var ds=S.tasks.filter(x=>!x.d&&x.due&&x.due<=lim).sort((p,q)=>p.due.localeCompare(q.due)).slice(0,4);
+  var tile=(i,a)=>`<div class="tile">${i}<br><b>${cnt(a)} done</b><div class="bar"><i style="width:${pct(a)}%"></i></div></div>`;
+  return `<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>${esc(c.title)} 🏡</h1><div style="font-size:14px;line-height:1.5;margin-right:44px">Be mindful of Allah—in Whose Name you appeal to one another—and ˹honour˺ family ties. Surely Allah is ever Watchful over you. <b>(4:1)</b></div><span class="pill">💑 Shared home</span><div class="cats">🐱🐾</div></div>
+  <div class="card"><small style="letter-spacing:.15em;font-weight:700">WELCOME HOME 💙</small><h2 style="font-size:22px;margin-top:4px">Hello, ${esc(c.n1)} &amp; ${esc(c.n2)}! 🌷</h2><small>Let’s make today a cozy day. 😸</small>
+  <div class="row">${tile("✅ Tasks",S.tasks)}${tile("🥦 Groceries",S.groc)}</div><div class="row">${tile("🛍️ Shopping",S.shop)}<div class="tile">💸 Spending<br><b>${esc(c.cur)}${tot.toFixed(2)}</b></div></div></div>
+  ${ds.length?`<div class="card"><h2>⏰ Due soon</h2>${ds.map(x=>`<div class="item"><span>${esc(x.t)}<span class="badge">${esc(who(x.w))}</span>${dueB(x)}</span></div>`).join("")}</div>`:""}
+  <div class="card"><h2>📅 Coming up</h2>${up.length?up.map(e=>evItem(e,0)).join(""):'<div class="empty">No events yet 😺</div>'}</div>
+  <div class="card"><h2>📌 Latest note</h2>${n?`<div class="note">${esc(n.t)}<br><small>${esc(n.date)}</small></div>`:'<div class="empty">No notes yet</div>'}</div>`;
+}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function setR(id,p,v){if(!db||!canWrite)return;run(db.doc("events/"+id).update({["r"+p]:v}))}
+function setMe(v){me=v;try{v?localStorage.setItem("cozyme",v):localStorage.removeItem("cozyme")}catch(e){}render()}
+async function run(p){try{await p}catch(e){msg("Couldn’t save that 😿 "+esc((e&&e.message)||""))}}
+function add(){
+  if(!db||!canWrite)return;var i=$("inp"),v=i.value.trim();if(!v)return;var o={t:v,ts:Date.now()};
+  if(tab=="exp"){var a=parseFloat($("amt").value);if(isNaN(a))return;o.a=a;$("amt").value=""}
+  else if(tab=="events"){o.date=sel;o.time=$("tm").value||"";o.loc=$("loc").value.trim();$("tm").value="";$("loc").value=""}
+  else if(tab=="notes")o.date=new Date().toLocaleDateString();
+  else if(tab=="chat")o.by=me;
+  else if(tab=="tasks"){o.d=false;o.w=$("who").value;o.due=$("due").value||"";$("due").value=""}
+  else if(tab=="groc"){o.d=false;o.cat=classify(v)}
+  else o.d=false;
+  var ref=db.collection(tab).doc();run(ref.set(o));i.value="";
+}
+function tog(k,id){var x=S[k].find(y=>y.id==id);if(db&&x)run(db.doc(k+"/"+id).update({d:!x.d}))}
+function del(k,id){if(db)run(db.doc(k+"/"+id).delete())}
+function saveFam(){if(!db)return;S.cfg={title:$("f0").value||"Teratak NHMA",n1:$("f1").value||"Wifey",n2:$("f2").value||"Hubby",cur:$("f3").value||"$"};run(db.doc("settings/main").set(S.cfg));go("home")}
+async function backup(){
+  var o={v:1,settings:S.cfg,data:{}};COLS.forEach(k=>o.data[k]=S[k]);var json=JSON.stringify(o,null,1);
+  try{var l=document.createElement("a");l.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));l.download="teratak-backup-"+todayStr()+".json";document.body.appendChild(l);l.click();l.remove();msg("Backup saved 💙")}
+  catch(e){$("bk").innerHTML='<p><small>Copy this text and keep it somewhere safe:</small></p><textarea rows="6" readonly onclick="this.select()">'+esc(json)+'</textarea>'}
+}
+function restoreFile(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=()=>doRestore(r.result);r.readAsText(f)}
+async function doRestore(text){
+  if(!db||!canWrite)return;var o;try{o=JSON.parse(text)}catch(e){msg("That doesn’t look like a backup file 😿");return}
+  try{var n=0;if(o.settings)await db.doc("settings/main").set(o.settings);
+    for(var k of COLS){for(var x of ((o.data&&o.data[k])||[])){var id=x.id,r=Object.assign({},x);delete r.id;await db.doc(k+"/"+id).set(r);n++}}
+    msg("Restored "+n+" items 💙")}catch(e){msg("Restore stopped early 😿 "+esc((e&&e.message)||""))}
+}
+init();
+</script>
+</body>
+</html>
