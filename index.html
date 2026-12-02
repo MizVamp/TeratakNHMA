@@ -184,10 +184,22 @@ var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
   return `<div class="item"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+var em={y:new Date().getFullYear(),m:new Date().getMonth()};
+var xd=x=>{if(x.date)return x.date;var d=new Date(x.ts||Date.now());return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+var fm=n=>esc(S.cfg.cur)+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+var mname=(y,m)=>new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+function allMonths(){var g={};S.exp.forEach(x=>{var k=xd(x).slice(0,7);g[k]=(g[k]||0)+Number(x.a||0)});var ks=Object.keys(g).sort().reverse();
+  if(!ks.length)return '<div class="empty">Nothing yet 😺</div>';
+  var all=ks.reduce((z,k)=>z+g[k],0);
+  return ks.map(k=>`<div class="item" style="cursor:pointer" onclick="xgo('${k}')"><span>${mname(+k.slice(0,4),+k.slice(5,7)-1)}</span><b>${fm(g[k])}</b></div>`).join("")+`<div style="text-align:right;margin-top:12px;font-size:18px">All months: <b>${fm(all)}</b></div>`}
+function xrender(){if($("list"))$("list").innerHTML=listHtml("exp");if($("allm"))$("allm").innerHTML=allMonths()}
+function xmv(n){em.m+=n;if(em.m<0){em.m=11;em.y--}if(em.m>11){em.m=0;em.y++}xrender()}
+function xgo(k){em={y:+k.slice(0,4),m:+k.slice(5,7)-1};xrender();window.scrollTo(0,0)}
 function listHtml(k){
-  var a=S[k];if(!a.length&&k!="events")return '<div class="empty">Nothing here yet 😺</div>';
+  var a=S[k];if(!a.length&&k!="events"&&k!="exp")return '<div class="empty">Nothing here yet 😺</div>';
   if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return (me?'':`<p><small>Who are you? (so you can answer for yourself)</small></p><div class="row"><button class="ghost" onclick="setMe('1')">${esc(S.cfg.n1)}</button><button class="ghost" onclick="setMe('2')">${esc(S.cfg.n2)}</button></div>`)+(l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>')}
-  if(k=="exp")return a.map(x=>`<div class="item"><span>${esc(x.t)}</span><b>${esc(S.cfg.cur)}${Number(x.a).toFixed(2)}</b><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join("");
+  if(k=="exp"){var ym=em.y+"-"+pad(em.m+1),l=a.filter(x=>xd(x).slice(0,7)==ym).sort((p,q)=>xd(q).localeCompare(xd(p))||(q.ts||0)-(p.ts||0)),tt=l.reduce((z,x)=>z+Number(x.a||0),0);
+    return `<div class="calh"><button class="ghost" onclick="xmv(-1)">‹</button><b>${mname(em.y,em.m)}</b><button class="ghost" onclick="xmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.note?" · "+esc(x.note):""}</small></span><b>${fm(x.a)}</b><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No expenses this month 😺</div>')+`<div style="text-align:right;margin-top:12px;font-size:18px">Total: <b>${fm(tt)}</b></div>`}
   if(k=="notes")return a.slice().reverse().map(x=>`<div class="note">${esc(x.t)}<br><small>${esc(x.date)}</small><button class="x" onclick="del('notes','${x.id}')">✕</button></div>`).join("");
   if(k=="chat")return a.slice(-100).map(x=>`<div class="bub ${x.by==me?'me':''}"><small>${esc(who(x.by))}</small>${esc(x.t)}</div>`).join("");
   if(k=="groc"){return CATS.map(c=>{var g=a.filter(x=>(x.cat||classify(x.t))==c.id);g=g.filter(x=>!x.d).concat(g.filter(x=>x.d));if(!g.length)return "";
@@ -221,10 +233,11 @@ function render(){
     else h+=`<div id="list" class="chat">${listHtml("chat")}</div><div class="row"><input id="inp" placeholder="Say something…" onkeydown="if(event.key=='Enter')add()"><button onclick="add()">Send</button></div><button class="x" onclick="setMe(null)">Not ${esc(who(me))}?</button></div>`}
   else{var n=NAMES[tab];h=`<div class="card"><h2>${ic(tab)} ${n[1]}</h2>`;
     if(tab=="notes")h+=`<textarea id="inp" rows="3" placeholder="${n[2]}"></textarea><button style="margin-top:8px" onclick="add()">Save note</button>`;
-    else if(tab=="exp")h+=`<input id="inp" placeholder="${n[2]}"><div class="row"><input id="amt" type="number" step="0.01" placeholder="Amount"><button onclick="add()">Add</button></div>`;
+    else if(tab=="exp")h+=`<small>Date</small><input id="xd" type="date" value="${todayStr()}"><input id="inp" placeholder="What was it for? (e.g. Jaya Grocer)" style="margin-top:8px"><input id="amt" type="number" step="0.01" placeholder="Amount" style="margin-top:8px"><textarea id="xn" rows="2" placeholder="Note: what you bought, in detail (optional)" style="margin-top:8px"></textarea><button style="margin-top:8px" onclick="add()">Add</button>`;
     else if(tab=="tasks")h+=`<input id="inp" placeholder="${n[2]}"><div class="row"><select id="who"><option value="any">Anyone</option><option value="1">${esc(c.n1)}</option><option value="2">${esc(c.n2)}</option></select><input id="due" type="date" title="Due date"></div><small>Due date is optional</small><br><button style="margin-top:8px" onclick="add()">Add</button>`;
     else h+=`<div class="row"><input id="inp" placeholder="${n[2]}" style="margin-top:0"><button onclick="add()">Add</button></div>`;
-    h+=`<div id="list">${listHtml(tab)}</div></div>`}
+    h+=`<div id="list">${listHtml(tab)}</div></div>`;
+    if(tab=="exp")h+=`<div class="card"><h2>${ic("exp")} Monthly totals</h2><div id="allm">${allMonths()}</div></div>`}
   $("app").innerHTML=h;
   $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="go('${t[0]}')"><b>${ic(t[0])}</b>${t[2]}${t[0]=="chat"?'<i id="cb" class="bd"></i>':''}</button>`).join("");
   if(tab=="chat")markSeen();badge();
@@ -235,18 +248,19 @@ function draw(){
   else if(tab=="events"&&$("cal")){$("cal").innerHTML=calGrid();$("list").innerHTML=listHtml("events")}
   else if(tab=="chat"&&$("list")){var l=$("list");l.innerHTML=listHtml("chat");l.scrollTop=l.scrollHeight}
   else if(tab!="fam"&&$("list"))$("list").innerHTML=listHtml(tab);
+  if(tab=="exp")xrender();
   if(tab=="chat")markSeen();badge();
 }
 function home(){
-  var c=S.cfg,tot=S.exp.reduce((s,x)=>s+Number(x.a||0),0),t=todayStr();
+  var c=S.cfg,t=todayStr(),tot=S.exp.filter(x=>xd(x).slice(0,7)==todayStr().slice(0,7)).reduce((s,x)=>s+Number(x.a||0),0);
   var l7=(()=>{var d=new Date();d.setDate(d.getDate()+7);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
   var up=S.events.filter(e=>e.date>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
   var n=S.notes.length?S.notes[S.notes.length-1]:null;
   var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")).concat(S.tasks.filter(x=>x.d));var more=tk.length>8;tk=tk.slice(0,8);
   var tile=(i,a)=>`<div class="tile">${i}<br><b>${cnt(a)} done</b><div class="bar"><i style="width:${pct(a)}%"></i></div></div>`;
   return `<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>${esc(c.title)} ${ic('home')}</h1><div style="font-size:14px;line-height:1.5;margin-right:44px">Be mindful of Allah—in Whose Name you appeal to one another—and ˹honour˺ family ties. Surely Allah is ever Watchful over you. <b>(4:1)</b></div><span class="pill">💑 Shared home</span><div class="cats">🐱🐾</div></div>
-  <div class="card"><small style="letter-spacing:.15em;font-weight:700">WELCOME HOME 💙</small><h2 style="font-size:22px;margin-top:4px">Hello, ${esc(c.n1)} &amp; ${esc(c.n2)}! 🌷</h2><small>Let’s make today a cozy day. 😸</small>
-  <div class="row">${tile(ic("tasks")+" Tasks",S.tasks)}${tile(ic("groc")+" Groceries",S.groc)}</div><div class="row">${tile(ic("shop")+" Shopping",S.shop)}<div class="tile">${ic("exp")} Spending<br><b>${esc(c.cur)}${tot.toFixed(2)}</b></div></div></div>
+  <div class="card"><small style="letter-spacing:.15em;font-weight:700">WELCOME HOME 💙</small><h2 style="font-size:22px;margin-top:4px">Hello, ${esc(c.n1)} &amp; ${esc(c.n2)}! 🌷</h2><small>Journey towards Jannah together.</small>
+  <div class="row">${tile(ic("tasks")+" Tasks",S.tasks)}${tile(ic("groc")+" Groceries",S.groc)}</div><div class="row">${tile(ic("shop")+" Shopping",S.shop)}<div class="tile">${ic("exp")} Spending (${new Date().toLocaleDateString(undefined,{month:"short"})})<br><b>${fm(tot)}</b></div></div></div>
   <div class="card"><h2>${ic("tasks")} Tasks</h2>${tk.length?tk.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('tasks','${x.id}')"><span>${esc(x.t)}<span class="badge">${esc(who(x.w))}</span>${dueB(x)}</span></div>`).join(""):'<div class="empty">No tasks yet 😺</div>'}${more?`<button class="ghost" style="margin-top:10px" onclick="go('tasks')">See all tasks</button>`:''}</div>
   <div class="card"><h2>${ic("events")} Next 7 days</h2>${up.length?up.map(e=>evItem(e,0)).join(""):'<div class="empty">Nothing in the next 7 days 😺</div>'}${me?'':`<p><small>Who are you? (so you can answer for yourself)</small></p><div class="row"><button class="ghost" onclick="setMe('1')">${esc(c.n1)}</button><button class="ghost" onclick="setMe('2')">${esc(c.n2)}</button></div>`}</div>
   <div class="card"><h2>${ic("notes")} Latest note</h2>${n?`<div class="note">${esc(n.t)}<br><small>${esc(n.date)}</small></div>`:'<div class="empty">No notes yet</div>'}</div>`;
@@ -268,7 +282,7 @@ function pingNtfy(){var t=(S.cfg.ntfy||"").trim();if(!t)return;try{fetch("https:
 async function run(p){try{await p}catch(e){msg("Couldn’t save that 😿 "+esc((e&&e.message)||""))}}
 function add(){
   if(!db||!canWrite)return;var i=$("inp"),v=i.value.trim();if(!v)return;var o={t:v,ts:Date.now()};
-  if(tab=="exp"){var a=parseFloat($("amt").value);if(isNaN(a))return;o.a=a;$("amt").value=""}
+  if(tab=="exp"){var a=parseFloat($("amt").value);if(isNaN(a))return;o.a=a;o.date=$("xd").value||todayStr();o.note=$("xn").value.trim();em={y:+o.date.slice(0,4),m:+o.date.slice(5,7)-1};$("amt").value="";$("xn").value=""}
   else if(tab=="events"){o.date=sel;o.time=$("tm").value||"";o.loc=$("loc").value.trim();$("tm").value="";$("loc").value=""}
   else if(tab=="notes")o.date=new Date().toLocaleDateString();
   else if(tab=="chat")o.by=me;
