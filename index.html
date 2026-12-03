@@ -155,7 +155,35 @@ var DB={
 function sub(k){db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ts||0)-(b.ts||0));draw()})}
 function showLogin(){
   $("nav").innerHTML="";
-  $("app").innerHTML=`<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>Teratak NHMA ${ic('home')}</h1><div class="cats">🐱🐾</div></div><div class="card"><h2>Sign in 💙</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:8px" onkeydown="if(event.key=='Enter')login()"><button style="margin-top:12px" onclick="login()">Sign in</button></div>`;
+  $("app").innerHTML=`<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>Teratak NHMA ${ic('home')}</h1><div class="cats">🐱🐾</div></div><div class="card"><h2>Sign in 💙</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:8px" onkeydown="if(event.key=='Enter')login()"><button style="margin-top:12px" onclick="login()">Sign in</button><p style="margin-top:12px"><a href="#" onclick="showForgot();return false">Forgot password?</a></p></div>`;
+}
+function showForgot(){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>Teratak NHMA ${ic('home')}</h1><div class="cats">🐱🐾</div></div><div class="card"><h2>Reset password 🔑</h2><p><small>Type your email and we’ll send you a link to choose a new password.</small></p><input id="em" type="email" placeholder="Email" autocomplete="username" onkeydown="if(event.key=='Enter')doForgot()"><button style="margin-top:12px" onclick="doForgot()">Send reset link</button><p style="margin-top:12px"><a href="#" onclick="showLogin();return false">Back to sign in</a></p></div>`;
+}
+async function doForgot(){
+  var email=$("em").value.trim();if(!email){msg("Please type your email 💙");return}
+  try{var r=await fetch(SB+"/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:email})});
+    if(!r.ok){var j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||j.error_description||"Please try again in a few minutes")}
+    msg("If that email has an account, a reset link is on its way 💙 Check your inbox and spam folder.")}catch(e){msg("Couldn’t send the link 😿 "+esc(e.message))}
+}
+var recTok=null;
+function handleRecovery(){
+  var h=location.hash||"";if(h.length<2)return false;
+  var q=new URLSearchParams(h.slice(1));
+  if(q.get("error")){history.replaceState(null,"",location.pathname);showForgot();msg("That reset link has expired or was already used 😿 Please ask for a new one.");return true}
+  if(q.get("type")!=="recovery"||!q.get("access_token"))return false;
+  recTok=q.get("access_token");history.replaceState(null,"",location.pathname);showReset();return true;
+}
+function showReset(){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<div class="hero"><small>OUR LITTLE FAMILY PLANNER ✲</small><h1>Teratak NHMA ${ic('home')}</h1><div class="cats">🐱🐾</div></div><div class="card"><h2>Choose a new password 🔑</h2><input id="np" type="password" placeholder="New password (6+ characters)" autocomplete="new-password" onkeydown="if(event.key=='Enter')doReset()"><button style="margin-top:12px" onclick="doReset()">Save new password</button></div>`;
+}
+async function doReset(){
+  var p=$("np").value;if(p.length<6){msg("Password needs 6 characters or more 😿");return}
+  try{var r=await fetch(SB+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+recTok,"Content-Type":"application/json"},body:JSON.stringify({password:p})});
+    var j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||j.error_description||"Failed");
+    recTok=null;saveSess(null);showLogin();msg("Password changed. Please sign in 💙")}catch(e){msg("Couldn’t change password 😿 "+esc(e.message))}
 }
 async function login(){try{await tokenReq({email:$("em").value.trim(),password:$("pw").value},"password");msg("");render();start()}catch(e){msg("Couldn’t sign in 😿 "+esc(e.message))}}
 function logout(){saveSess(null);location.reload()}
@@ -184,7 +212,7 @@ function saveTh(){try{TH?localStorage.setItem("cozytheme",JSON.stringify(TH)):lo
 function setTheme(){TH={ink:$("t_ink").value,bg:$("t_bg").value,top:$("t_top").value};applyTheme(TH);saveTh()}
 function preset(i){TH={bg:PRE[i].bg,ink:PRE[i].ink,top:PRE[i].top};applyTheme(TH);saveTh();render()}
 function resetTheme(){TH=null;saveTh();document.documentElement.classList.remove("dk","lt");THV.forEach(k=>document.documentElement.style.removeProperty(k));render()}
-function init(){if(TH)applyTheme(TH);if(!sess){showLogin();return}render();start()}
+function init(){if(TH)applyTheme(TH);if(handleRecovery())return;if(!sess){showLogin();return}render();start()}
 var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
