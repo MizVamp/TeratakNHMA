@@ -51,7 +51,7 @@ html.dk .bl{filter:invert(1)}
 .fam .f1{background:var(--fam-tint,#c5e4fb)}.fam .f2{background:var(--fam-line,#0b6cb6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fam .f1{background:var(--fam-tint,#1f4c7a)}:root:not([data-theme="light"]) .fam .f2{background:var(--fam-line,#8db7e2)}}
 .empty{color:var(--soft);text-align:center;padding:14px}
-.banner{background:var(--accent2);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px}.item.past{opacity:.5;filter:grayscale(1)}.day.past{opacity:.5;filter:grayscale(1)}.mback{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}.mbox{background:var(--card);color:var(--ink);border-radius:24px;padding:22px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}.mtxt{font-size:17px;line-height:1.4;margin-bottom:16px;word-break:break-word}
+.banner{background:var(--accent2);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px}.item.past{opacity:.5;filter:grayscale(1)}.mback{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}.mbox{background:var(--card);color:var(--ink);border-radius:24px;padding:22px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}.mtxt{font-size:17px;line-height:1.4;margin-bottom:16px;word-break:break-word}
 .calh{display:flex;justify-content:space-between;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
 .wd{font-style:normal;text-align:center;color:var(--soft);font-size:12px}
@@ -220,7 +220,7 @@ function init(){if(TH)applyTheme(TH);if(handleRecovery())return;if(!sess){showLo
 var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
-  return `<div class="item ${e.date<todayStr()?'past':''}"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del==1?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
 var em={y:new Date().getFullYear(),m:new Date().getMonth()};
 var xd=x=>{if(x.date)return x.date;var d=new Date(x.ts||Date.now());return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 var fm=n=>esc(S.cfg.cur)+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -251,9 +251,10 @@ function calGrid(){
   for(var i=0;i<first;i++)h+="<i></i>";
   for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m+1)+"-"+pad(d),ev=by[ds]||[];
     var dot=ev.length?`<span class="dt b"></span>`:'<span class="dt"></span>';
-    h+=`<button class="day ${ds==sel?'sel':''} ${ds==t?'today':''} ${ds<t?'past':''}" onclick="pick('${ds}')">${d}${dot}</button>`}
+    h+=`<button class="day ${ds==sel?'sel':''} ${ds==t?'today':''}" onclick="pick('${ds}')">${d}${dot}</button>`}
   return h+"</div>";
 }
+function pastHtml(){var t=todayStr(),a=S.events.filter(e=>e.date&&e.date<t).sort((x,y)=>(y.date+(y.time||"")).localeCompare(x.date+(x.time||""))).slice(0,50);return a.length?a.map(e=>evItem(e,2)).join(""):'<div class="empty">No past events yet 😺</div>'}
 function mv(n){cm.m+=n;if(cm.m<0){cm.m=11;cm.y--}if(cm.m>11){cm.m=0;cm.y++}$("cal").innerHTML=calGrid()}
 function pick(ds){sel=ds;$("cal").innerHTML=calGrid();$("seld").textContent=fd(sel);$("list").innerHTML=listHtml("events")}
 var NAMES={tasks:["🎀","Tasks","Add a task or chore…"],groc:["🛒","Groceries","Add a grocery item…"],shop:["🎁","Shopping","Add something to buy…"],exp:["🐷","Expenses","What was it for?"],notes:["💌","Our Notes","Write a note…"]};
@@ -263,7 +264,7 @@ function render(){
   else if(tab=="fam")h=`<div class="card"><h2>${ic("fam")} Family settings</h2><p>Home name</p><input id="f0" value="${esc(c.title)}"><p>Name 1</p><input id="f1" value="${esc(c.n1)}"><p>Name 2</p><input id="f2" value="${esc(c.n2)}"><p>Currency symbol</p><input id="f3" value="${esc(c.cur)}"><button style="margin-top:12px" onclick="saveFam()">Save 💙</button> <button class="ghost" onclick="logout()">Sign out</button></div>
   <div class="card"><h2>🎨 Theme (this phone only)</h2><div class="row" style="align-items:center"><span style="flex:1">Font colour</span><input id="t_ink" type="color" value="${(TH||PRE[0]).ink}" oninput="setTheme()" style="width:90px"></div><div class="row" style="align-items:center"><span style="flex:1">Background</span><input id="t_bg" type="color" value="${(TH||PRE[0]).bg}" oninput="setTheme()" style="width:90px"></div><div class="row" style="align-items:center"><span style="flex:1">Top dashboard</span><input id="t_top" type="color" value="${(TH||PRE[0]).top}" oninput="setTheme()" style="width:90px"></div><p><small>Quick styles</small></p><div class="row" style="flex-wrap:wrap">${PRE.map((p,i)=>`<button class="ghost" onclick="preset(${i})">${p.n}</button>`).join("")}<button class="ghost" onclick="resetTheme()">Reset</button></div></div>
   <div class="card"><h2>💾 Backup</h2><button onclick="backup()">Download backup</button><div id="bk"></div><p><small>Restore (adds everything back, nothing is erased)</small></p><input type="file" accept=".json,application/json" onchange="restoreFile(this)"><textarea id="rt" rows="3" placeholder="…or paste backup text here" style="margin-top:8px"></textarea><button class="ghost" style="margin-top:8px" onclick="doRestore($('rt').value)">Restore from text</button></div>`;
-  else if(tab=="events")h=`<div class="card"><h2>${ic("events")} Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div>`;
+  else if(tab=="events")h=`<div class="card"><h2>${ic("events")} Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div><div class="card"><h2>🕰️ Past events</h2><div id="pastlist">${pastHtml()}</div></div>`;
   else if(tab=="chat"){
     h=`<div class="card"><h2>${ic("chat")} Chat</h2>`;
     if(!me)h+=`<p>Who are you?</p><div class="row"><button onclick="setMe('1')">${esc(c.n1)}</button><button onclick="setMe('2')">${esc(c.n2)}</button></div></div>`;
