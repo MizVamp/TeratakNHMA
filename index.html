@@ -51,7 +51,7 @@ html.dk .bl{filter:invert(1)}
 .fam .f1{background:var(--fam-tint,#c5e4fb)}.fam .f2{background:var(--fam-line,#0b6cb6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fam .f1{background:var(--fam-tint,#1f4c7a)}:root:not([data-theme="light"]) .fam .f2{background:var(--fam-line,#8db7e2)}}
 .empty{color:var(--soft);text-align:center;padding:14px}
-.banner{background:var(--accent2);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px}
+.banner{background:var(--accent2);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px}.item.past{opacity:.5;filter:grayscale(1)}.day.past{opacity:.5;filter:grayscale(1)}.mback{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}.mbox{background:var(--card);color:var(--ink);border-radius:24px;padding:22px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}.mtxt{font-size:17px;line-height:1.4;margin-bottom:16px;word-break:break-word}
 .calh{display:flex;justify-content:space-between;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
 .wd{font-style:normal;text-align:center;color:var(--soft);font-size:12px}
@@ -101,7 +101,11 @@ var fd=s=>{try{return new Date(s+"T00:00").toLocaleDateString(undefined,{weekday
 var pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
 var cnt=a=>a.filter(x=>x.d).length+"/"+a.length;
 var who=w=>w=="1"?S.cfg.n1:w=="2"?S.cfg.n2:"Anyone";
-var msg=t=>{$("banner").innerHTML=t?'<div class="banner">'+t+'</div>':""};
+var msgT=null;
+function msg(t){var b=$("banner");clearTimeout(msgT);
+  if(!t){b.innerHTML="";return}
+  b.innerHTML=`<div class="mback" onclick="msg('')"><div class="mbox" onclick="event.stopPropagation()"><div class="mtxt">${t}</div><button onclick="msg('')">OK</button></div></div>`;
+  if(!/😿/.test(t))msgT=setTimeout(()=>{b.innerHTML=""},2500)}
 var SB="https://ewmpspjmzocrkszzvchv.supabase.co",KEY="sb_publishable_-rjoUX_dwHKy8HVB5xRfPA_C_zUuYq3";
 var sess=null,cache={},ls={},sig={},loaded=false,started=false;
 try{sess=JSON.parse(localStorage.getItem("cozysess")||"null")}catch(e){}
@@ -216,7 +220,7 @@ function init(){if(TH)applyTheme(TH);if(handleRecovery())return;if(!sess){showLo
 var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
-  return `<div class="item"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+  return `<div class="item ${e.date<todayStr()?'past':''}"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del?'':' · '+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
 var em={y:new Date().getFullYear(),m:new Date().getMonth()};
 var xd=x=>{if(x.date)return x.date;var d=new Date(x.ts||Date.now());return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 var fm=n=>esc(S.cfg.cur)+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -247,7 +251,7 @@ function calGrid(){
   for(var i=0;i<first;i++)h+="<i></i>";
   for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m+1)+"-"+pad(d),ev=by[ds]||[];
     var dot=ev.length?`<span class="dt b"></span>`:'<span class="dt"></span>';
-    h+=`<button class="day ${ds==sel?'sel':''} ${ds==t?'today':''}" onclick="pick('${ds}')">${d}${dot}</button>`}
+    h+=`<button class="day ${ds==sel?'sel':''} ${ds==t?'today':''} ${ds<t?'past':''}" onclick="pick('${ds}')">${d}${dot}</button>`}
   return h+"</div>";
 }
 function mv(n){cm.m+=n;if(cm.m<0){cm.m=11;cm.y--}if(cm.m>11){cm.m=0;cm.y++}$("cal").innerHTML=calGrid()}
@@ -256,7 +260,7 @@ var NAMES={tasks:["🎀","Tasks","Add a task or chore…"],groc:["🛒","Groceri
 function render(){
   var h="",c=S.cfg;
   if(tab=="home")h=home();
-  else if(tab=="fam")h=`<div class="card"><h2>${ic("fam")} Family settings</h2><p>Home name</p><input id="f0" value="${esc(c.title)}"><p>Name 1</p><input id="f1" value="${esc(c.n1)}"><p>Name 2</p><input id="f2" value="${esc(c.n2)}"><p>Currency symbol</p><input id="f3" value="${esc(c.cur)}"><p>Chat notification topic (optional)</p><input id="f4" value="${esc(c.ntfy||"")}" placeholder="e.g. teratak-nhma-x7k2q9"><button style="margin-top:12px" onclick="saveFam()">Save 💙</button> <button class="ghost" onclick="logout()">Sign out</button></div>
+  else if(tab=="fam")h=`<div class="card"><h2>${ic("fam")} Family settings</h2><p>Home name</p><input id="f0" value="${esc(c.title)}"><p>Name 1</p><input id="f1" value="${esc(c.n1)}"><p>Name 2</p><input id="f2" value="${esc(c.n2)}"><p>Currency symbol</p><input id="f3" value="${esc(c.cur)}"><button style="margin-top:12px" onclick="saveFam()">Save 💙</button> <button class="ghost" onclick="logout()">Sign out</button></div>
   <div class="card"><h2>🎨 Theme (this phone only)</h2><div class="row" style="align-items:center"><span style="flex:1">Font colour</span><input id="t_ink" type="color" value="${(TH||PRE[0]).ink}" oninput="setTheme()" style="width:90px"></div><div class="row" style="align-items:center"><span style="flex:1">Background</span><input id="t_bg" type="color" value="${(TH||PRE[0]).bg}" oninput="setTheme()" style="width:90px"></div><div class="row" style="align-items:center"><span style="flex:1">Top dashboard</span><input id="t_top" type="color" value="${(TH||PRE[0]).top}" oninput="setTheme()" style="width:90px"></div><p><small>Quick styles</small></p><div class="row" style="flex-wrap:wrap">${PRE.map((p,i)=>`<button class="ghost" onclick="preset(${i})">${p.n}</button>`).join("")}<button class="ghost" onclick="resetTheme()">Reset</button></div></div>
   <div class="card"><h2>💾 Backup</h2><button onclick="backup()">Download backup</button><div id="bk"></div><p><small>Restore (adds everything back, nothing is erased)</small></p><input type="file" accept=".json,application/json" onchange="restoreFile(this)"><textarea id="rt" rows="3" placeholder="…or paste backup text here" style="margin-top:8px"></textarea><button class="ghost" style="margin-top:8px" onclick="doRestore($('rt').value)">Restore from text</button></div>`;
   else if(tab=="events")h=`<div class="card"><h2>${ic("events")} Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div>`;
@@ -311,7 +315,6 @@ function setMe(v){if(v){claim(v);return}var m=me;me=null;try{localStorage.remove
 var seen=0;try{seen=Number(localStorage.getItem("chatseen"));if(!seen){seen=Date.now();localStorage.setItem("chatseen",seen)}}catch(e){seen=Date.now()}
 function markSeen(){var m=seen;S.chat.forEach(x=>{if(x.ts>m)m=x.ts});if(m!=seen){seen=m;try{localStorage.setItem("chatseen",m)}catch(e){}}}
 function badge(){var n=S.chat.filter(x=>x.by!=me&&x.ts>seen).length,e=$("cb");if(e){e.textContent=n>9?"9+":n;e.style.display=n?"inline-block":"none"}document.title=(n?"("+n+") ":"")+"Teratak NHMA"}
-function pingNtfy(){var t=(S.cfg.ntfy||"").trim();if(!t)return;try{fetch("https://ntfy.sh/"+encodeURIComponent(t),{method:"POST",body:"💬 New message from "+who(me)+" in "+S.cfg.title}).catch(()=>{})}catch(e){}}
 async function run(p){try{await p}catch(e){msg("Couldn’t save that 😿 "+esc((e&&e.message)||""))}}
 function add(){
   if(!db||!canWrite)return;var i=$("inp"),v=i.value.trim();if(!v)return;var o={t:v,ts:Date.now()};
@@ -322,11 +325,11 @@ function add(){
   else if(tab=="tasks"){o.d=false;o.w=$("who").value;o.due=$("due").value||"";$("due").value=""}
   else if(tab=="groc"){o.d=false;o.cat=classify(v)}
   else o.d=false;
-  var ref=db.collection(tab).doc();run(ref.set(o));i.value="";if(tab=="chat")pingNtfy();
+  var ref=db.collection(tab).doc();run(ref.set(o));i.value="";
 }
 function tog(k,id){var x=S[k].find(y=>y.id==id);if(db&&x)run(db.doc(k+"/"+id).update({d:!x.d}))}
 function del(k,id){if(db)run(db.doc(k+"/"+id).delete())}
-function saveFam(){if(!db)return;S.cfg=Object.assign({},S.cfg,{title:$("f0").value||"Teratak NHMA",n1:$("f1").value||"Wifey",n2:$("f2").value||"Hubby",cur:$("f3").value||"$",ntfy:$("f4").value.trim()});run(db.doc("settings/main").set(S.cfg));go("home")}
+function saveFam(){if(!db)return;S.cfg=Object.assign({},S.cfg,{title:$("f0").value||"Teratak NHMA",n1:$("f1").value||"Wifey",n2:$("f2").value||"Hubby",cur:$("f3").value||"$"});run(db.doc("settings/main").set(S.cfg));go("home")}
 async function backup(){
   var o={v:1,settings:S.cfg,data:{}};COLS.forEach(k=>o.data[k]=S[k]);var json=JSON.stringify(o,null,1);
   try{var l=document.createElement("a");l.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));l.download="teratak-backup-"+todayStr()+".json";document.body.appendChild(l);l.click();l.remove();msg("Backup saved 💙")}
