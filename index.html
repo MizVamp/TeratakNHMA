@@ -93,7 +93,7 @@ nav button.on{background:var(--tile);color:var(--ink)}
 .chip.g{background:#d6f0de;color:#2c7a4b}.chip.o{background:#ffe6b8;color:#8a5a10}.chip.r{background:#ffd2d2;color:#a3283a}
 .plate{display:inline-block;border:2.4px solid #222;border-radius:9px;background:#fff;color:#1e2432;font-weight:600;font-size:19px;letter-spacing:.07em;padding:3px 14px}
 .vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--tile);border:1.2px solid var(--accent2);border-radius:14px;padding:8px 12px;margin-top:8px}
-.vrow small{display:block}.vrow b{font-weight:500}
+.vrow small{display:block}.vrow b{font-weight:500}.editbtn{background:var(--accent2);color:var(--ink);padding:6px 10px;font-size:12px;border-radius:10px;flex:none}
 .fab{width:42px;height:42px;border-radius:50%;padding:0;font-size:26px;line-height:1;box-shadow:0 4px 10px rgba(60,100,150,.3);border:2px solid #fff}
 .total{text-align:right;margin-top:12px;font-size:17px}.total b{color:var(--deep)}
 .sheet{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center}
@@ -319,7 +319,7 @@ var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 /* ---------- events ---------- */
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p&&del!=2?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
-  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del==1?'':(e.time||e.loc?' · ':'')+fd(e.date)}</small>${ans}</span>${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b><br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del==1?'':(e.time||e.loc?' · ':'')+fd(e.date)}</small>${ans}</span>${del!=2?`<button class="editbtn" onclick="editEvent('${e.id}')">Edit</button>`:''}${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
 function pastHtml(){var t=todayStr(),a=S.events.filter(e=>e.date&&e.date<t).sort((x,y)=>(y.date+(y.time||"")).localeCompare(x.date+(x.time||""))).slice(0,50);return a.length?a.map(e=>evItem(e,2)).join(""):'<div class="empty">No past events yet 😺</div>'}
 function calGrid(home){
   var y=cm.y,m=cm.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=todayStr(),by={};
@@ -349,13 +349,13 @@ function listHtml(k){
   var a=S[k];if(!a.length&&k!="events"&&k!="exp")return '<div class="empty">Nothing here yet 😺</div>';
   if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
   if(k=="exp"){var ym=em.y+"-"+pad(em.m+1),l=a.filter(x=>xd(x).slice(0,7)==ym).sort((p,q)=>xd(q).localeCompare(xd(p))||(q.ts||0)-(p.ts||0)),tt=l.reduce((z,x)=>z+Number(x.a||0),0);
-    return `<div class="calh"><button class="ghost" onclick="xmv(-1)">‹</button><b>${mname(em.y,em.m)}</b><button class="ghost" onclick="xmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.note?" · "+esc(x.note):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}<button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No expenses this month 😺</div>')+`<div class="total">Total: <b>${fm(tt)}</b></div>`}
+    return `<div class="calh"><button class="ghost" onclick="xmv(-1)">‹</button><b>${mname(em.y,em.m)}</b><button class="ghost" onclick="xmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.note?" · "+esc(x.note):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}<button class="editbtn" onclick="editExpense('${x.id}')">Edit</button><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No expenses this month 😺</div>')+`<div class="total">Total: <b>${fm(tt)}</b></div>`}
   if(k=="notes")return a.slice().reverse().map(x=>`<div class="item"><span>${esc(x.t)}<br><small>${esc(x.date)}</small></span><button class="x" onclick="del('notes','${x.id}')">✕</button></div>`).join("");
   if(k=="chat")return a.slice(-100).map(x=>`<div class="bub ${x.by==me?'me':''}"><small>${esc(who(x.by))}</small>${esc(x.t)}</div>`).join("");
   if(k=="groc"){return CATS.map(c=>{var g=a.filter(x=>(x.cat||classify(x.t))==c.id);g=g.filter(x=>!x.d).concat(g.filter(x=>x.d));if(!g.length)return "";
     return `<div class="cath">${c.n}</div>`+g.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('groc','${x.id}')"><span>${esc(x.t)}</span><select class="mini" onchange="setCat('${x.id}',this.value)">${CATS.map(z=>`<option value="${z.id}" ${z.id==c.id?'selected':''}>${z.n}</option>`).join("")}</select><button class="x" onclick="del('groc','${x.id}')">✕</button></div>`).join("")}).join("")}
   var open=k=="tasks"?a.slice().sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")):a;open=open.filter(x=>!x.d).concat(open.filter(x=>x.d));
-  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span><button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
+  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span>${k=="tasks"?`<button class="editbtn" onclick="editTask('${x.id}')">Edit</button>`:""}<button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
 }
 /* grocery history ("buy again") */
 function ghistHtml(){
@@ -405,7 +405,7 @@ function vehListHtml(){
   if(!S.vehicles.length)return '<div class="empty">No vehicles yet. Tap + to add one 🚗</div>';
   var cm_=vsum(vmonth(null));
   return S.vehicles.map(v=>{var mo=vsum(S.vmaint.filter(x=>x.vid==v.id&&xd(x).slice(0,7)==todayStr().slice(0,7)));
-    return `<div class="card"><div style="display:flex;align-items:center;gap:12px">${ic("veh").replace('class="ic"','class="ic" style="width:42px;height:42px"')}<div style="flex:1">${vplate(v)}<br><small>${esc([v.brand,v.model].filter(Boolean).join(" "))}${v.type=="bike"?" · Motorcycle":""}${v.year?" · "+esc(v.year):""}</small></div></div>${vRows(v)}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div><small>Maintenance this month</small><br><b>${fm(mo)}</b></div><button class="out" onclick="vOpen('${v.id}')">+ Maintenance</button></div></div>`}).join("")+
+    return `<div class="card"><div style="display:flex;align-items:center;gap:12px">${ic("veh").replace('class="ic"','class="ic" style="width:42px;height:42px"')}<div style="flex:1">${vplate(v)}<br><small>${esc([v.brand,v.model].filter(Boolean).join(" "))}${v.type=="bike"?" · Motorcycle":""}${v.year?" · "+esc(v.year):""}</small></div><button class="editbtn" onclick="vForm('${v.id}')">Edit</button></div>${vRows(v)}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div><small>Maintenance this month</small><br><b>${fm(mo)}</b></div><button class="out" onclick="vOpen('${v.id}')">+ Maintenance</button></div></div>`}).join("")+
     `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><small>Vehicle spending · ${new Date().toLocaleDateString(undefined,{month:"long",year:"numeric"})}</small><br><small style="font-size:10.5px">all vehicles, not in Spending tab</small></div><b style="font-size:19px;color:var(--deep)">${fm(vsum(S.vmaint.filter(x=>xd(x).slice(0,7)==todayStr().slice(0,7))))}</b></div>`;
 }
 function vehHtml(){
@@ -428,8 +428,8 @@ function vForm(id){
   <label>Plate number (shown as the name)</label><input id="f_plate" value="${esc(v.plate||"")}" placeholder="e.g. WXY 1234" style="text-transform:uppercase">
   <div class="row"><div style="flex:1"><label>Brand</label><input id="f_brand" value="${esc(v.brand||"")}" placeholder="Perodua"></div><div style="flex:1"><label>Model</label><input id="f_model" value="${esc(v.model||"")}" placeholder="Myvi 1.5 AV"></div></div>
   <label>Year (optional)</label><input id="f_year" value="${esc(v.year||"")}" inputmode="numeric" placeholder="2021">
-  <label>Road tax expiry</label><input id="f_rt" type="date" value="${esc(v.rt||"")}">
-  <label>Insurance / takaful expiry</label><input id="f_ins" type="date" value="${esc(v.ins||"")}">
+  <label>Road tax expiry (you can add this later)</label><input id="f_rt" type="date" value="${esc(v.rt||"")}">
+  <label>Insurance / takaful expiry (optional — add later if needed)</label><input id="f_ins" type="date" value="${esc(v.ins||"")}">
   <label>Insurer (optional)</label><input id="f_insurer" value="${esc(v.insurer||"")}" placeholder="e.g. Etiqa Takaful">
   <label>Notes (optional)</label><input id="f_notes" value="${esc(v.notes||"")}" placeholder="e.g. Next service at 60,000 km">
   <div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="vSave('${id||""}')">Save</button></div>${id?`<p style="text-align:center"><a href="#" onclick="vDel('${id}');return false" style="color:#c0455a">Delete this vehicle</a></p>`:""}`);
@@ -525,6 +525,36 @@ async function add(){
   else o.d=false;
   var ref=db.collection(tab).doc();run(ref.set(o));i.value="";if(tab=="chat")pingNtfy();
 }
+
+function editTask(id){
+  var x=S.tasks.find(z=>z.id==id);if(!x)return;
+  var r=x.rep||{t:"none",n:3};
+  showSheet(`<h2>Edit task</h2><label>Task</label><input id="et_t" value="${esc(x.t)}"><label>Assigned to</label><select id="et_w"><option value="any" ${!x.w||x.w=="any"?"selected":""}>Anyone</option><option value="1" ${x.w=="1"?"selected":""}>${esc(S.cfg.n1)}</option><option value="2" ${x.w=="2"?"selected":""}>${esc(S.cfg.n2)}</option></select><label>Due date (optional)</label><input id="et_due" type="date" value="${esc(x.due||"")}"><label>Repeat</label><select id="et_rep" onchange="$('et_repn').style.display=this.value=='days'?'block':'none'"><option value="none" ${r.t=="none"?"selected":""}>Doesn’t repeat</option><option value="daily" ${r.t=="daily"?"selected":""}>Every day</option><option value="weekly" ${r.t=="weekly"?"selected":""}>Every week</option><option value="monthly" ${r.t=="monthly"?"selected":""}>Every month</option><option value="days" ${r.t=="days"?"selected":""}>Every … days</option></select><input id="et_repn" type="number" min="2" max="365" value="${r.n||3}" style="margin-top:8px;${r.t=="days"?"":"display:none"}"><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveTaskEdit('${id}')">Save changes</button></div>`);
+}
+function saveTaskEdit(id){
+  var t=$("et_t").value.trim(),rt=$("et_rep").value;if(!t){msg("Please enter a task 💙");return}
+  var rep=rt=="none"?null:{t:rt,n:rt=="days"?clamp(parseInt($("et_repn").value)||2,2,365):0};
+  run(db.doc("tasks/"+id).update({t:t,w:$("et_w").value,due:$("et_due").value||"",rep:rep}));closeSheet();
+}
+function editExpense(id){
+  var x=S.exp.find(z=>z.id==id);if(!x)return;
+  showSheet(`<h2>Edit spending</h2><label>What was it for?</label><input id="ee_t" value="${esc(x.t)}"><label>Date</label><input id="ee_date" type="date" value="${esc(x.date||xd(x))}"><label>Amount</label><input id="ee_amt" type="number" step="0.01" inputmode="decimal" value="${esc(x.a)}"><label>Note (optional)</label><textarea id="ee_note" rows="3">${esc(x.note||"")}</textarea><small>The existing receipt photo, if any, will be kept.</small><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveExpenseEdit('${id}')">Save changes</button></div>`);
+}
+function saveExpenseEdit(id){
+  var t=$("ee_t").value.trim(),a=parseFloat($("ee_amt").value);if(!t||isNaN(a)){msg("Please enter the description and amount 💙");return}
+  var date=$("ee_date").value||todayStr();
+  run(db.doc("exp/"+id).update({t:t,date:date,a:a,note:$("ee_note").value.trim()}));
+  em={y:+date.slice(0,4),m:+date.slice(5,7)-1};closeSheet();
+}
+function editEvent(id){
+  var x=S.events.find(z=>z.id==id);if(!x)return;
+  showSheet(`<h2>Edit event</h2><label>Event name</label><input id="ev_t" value="${esc(x.t)}"><label>Date</label><input id="ev_date" type="date" value="${esc(x.date||"")}"><div class="row"><div style="flex:1"><label>Time</label><input id="ev_time" type="time" value="${esc(x.time||"")}"></div><div style="flex:1"><label>Place</label><input id="ev_loc" value="${esc(x.loc||"")}"></div></div><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveEventEdit('${id}')">Save changes</button></div>`);
+}
+function saveEventEdit(id){
+  var t=$("ev_t").value.trim(),date=$("ev_date").value;if(!t||!date){msg("Please enter the event name and date 💙");return}
+  run(db.doc("events/"+id).update({t:t,date:date,time:$("ev_time").value||"",loc:$("ev_loc").value.trim()}));sel=date;closeSheet();
+}
+
 function tog(k,id){var x=S[k].find(y=>y.id==id);if(!db||!x)return;
   if(k=="tasks"&&!x.d&&x.rep&&x.rep.t&&x.rep.t!="none"&&!x.spawned){
     var nx={t:x.t,w:x.w,d:false,due:nextDue(x),rep:x.rep,ts:Date.now()};
