@@ -146,63 +146,70 @@ nav .mb svg{width:30px;height:30px;display:block;margin:0 auto 2px}
  .sheet{align-items:center}.sheet .box{border-radius:26px;max-width:480px}
  .mgrid{padding-bottom:0}
 }
-/* Interactive Companion Cat */
-#pet-cat {
-  position: fixed;
-  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  width: 64px;
-  height: 64px;
-  z-index: 60;
+/* Interactive Cat Mascot (Static Spot -> Mini Banner Wanderer) */
+.catbox, .cat-mascot {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 4px 6px rgba(31, 58, 90, 0.25));
+  transform-origin: bottom center;
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              left 0.45s ease,
+              top 0.45s ease;
 }
 
-#pet-cat svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.catbox.cat-mini, .cat-mascot.cat-mini {
+  position: fixed !important;
+  width: 54px !important;
+  z-index: 65;
+  margin: 0 !important;
 }
 
-@keyframes cat-walk {
+@keyframes mascot-walk {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   25% { transform: translateY(-4px) rotate(-3deg); }
   75% { transform: translateY(-4px) rotate(3deg); }
 }
-@keyframes cat-breathe {
+@keyframes mascot-breathe {
   0%, 100% { transform: scaleY(1) scaleX(1); }
   50% { transform: scaleY(0.95) scaleX(1.03); }
 }
-@keyframes cat-jump {
-  0% { transform: translateY(0) scale(1.15, 0.85); }
-  40% { transform: translateY(-38px) scale(0.9, 1.12); }
-  75% { transform: translateY(0) scale(1.2, 0.8); }
+@keyframes mascot-jump {
+  0% { transform: translateY(0) scale(1.12, 0.88); }
+  40% { transform: translateY(-26px) scale(0.92, 1.1); }
+  75% { transform: translateY(0) scale(1.15, 0.85); }
   100% { transform: translateY(0) scale(1, 1); }
 }
-@keyframes cat-hiss {
-  0%, 100% { transform: translateX(0) scale(1.1); }
-  20% { transform: translateX(-5px) scale(1.15); }
-  40% { transform: translateX(5px) scale(1.15); }
-  60% { transform: translateX(-4px) scale(1.12); }
-  80% { transform: translateX(4px) scale(1.12); }
+@keyframes mascot-hiss {
+  0%, 100% { transform: translateX(0) scale(1.08); }
+  20% { transform: translateX(-5px) scale(1.12); }
+  40% { transform: translateX(5px) scale(1.12); }
+  60% { transform: translateX(-4px) scale(1.1); }
+  80% { transform: translateX(4px) scale(1.1); }
 }
 @keyframes float-zzz {
   0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
   50% { opacity: 1; }
-  100% { opacity: 0; transform: translate(10px, -22px) scale(1.1); }
+  100% { opacity: 0; transform: translate(10px, -20px) scale(1.1); }
 }
 
-#pet-cat.walking .cat-body { animation: cat-walk 0.45s infinite ease-in-out; }
-#pet-cat.idle .cat-body, #pet-cat.sleeping .cat-body { animation: cat-breathe 2.4s infinite ease-in-out; transform-origin: bottom center; }
-#pet-cat.jumping .cat-body { animation: cat-jump 0.5s ease-out; transform-origin: bottom center; }
-#pet-cat.hissing .cat-body { animation: cat-hiss 0.4s ease-in-out; transform-origin: bottom center; }
+.cat-anim-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cat-walking .cat-anim-wrap { animation: mascot-walk 0.45s infinite ease-in-out; }
+.cat-idle .cat-anim-wrap,
+.cat-sleeping .cat-anim-wrap { animation: mascot-breathe 2.4s infinite ease-in-out; transform-origin: bottom center; }
+.cat-jumping .cat-anim-wrap { animation: mascot-jump 0.5s ease-out; transform-origin: bottom center; }
+.cat-hissing .cat-anim-wrap { animation: mascot-hiss 0.4s ease-in-out; transform-origin: bottom center; }
+
+.cat-sleeping img {
+  filter: brightness(0.92);
+}
 
 #cat-bubble {
   position: absolute;
-  top: -26px;
+  top: -24px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--card);
@@ -216,22 +223,23 @@ nav .mb svg{width:30px;height:30px;display:block;margin:0 auto 2px}
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  z-index: 5;
 }
 #cat-bubble.show { opacity: 1; }
 
-.zzz {
+.cat-zzz {
   position: absolute;
-  top: -8px;
-  right: 4px;
+  top: -6px;
+  right: 2px;
   font-size: 12px;
   font-weight: 600;
   color: var(--deep);
   opacity: 0;
   pointer-events: none;
 }
-#pet-cat.sleeping .zzz-1 { animation: float-zzz 2.4s infinite 0s; }
-#pet-cat.sleeping .zzz-2 { animation: float-zzz 2.4s infinite 1.2s; }
+.cat-sleeping .zzz-1 { animation: float-zzz 2.4s infinite 0s; }
+.cat-sleeping .zzz-2 { animation: float-zzz 2.4s infinite 1.2s; }
 </style>
 </head>
 <body>
@@ -844,61 +852,17 @@ init();
 
 </script>
 <script>
-(function() {
-  const cat = document.createElement('div');
-  cat.id = 'pet-cat';
-  cat.className = 'idle';
-  cat.innerHTML = `
-    <div id="cat-bubble"></div>
-    <span class="zzz zzz-1">z</span>
-    <span class="zzz zzz-2">Z</span>
-    <svg viewBox="0 0 100 100" class="cat-body">
-      <path id="cat-tail" d="M 22 72 Q 5 55 15 38" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
-      <path d="M 22 72 Q 5 55 15 38" fill="none" stroke="#1f3a5a" stroke-width="2.5" stroke-linecap="round"/>
-      <ellipse cx="50" cy="70" rx="28" ry="20" fill="#ffffff" stroke="#1f3a5a" stroke-width="3"/>
-      <circle cx="54" cy="44" r="22" fill="#ffffff" stroke="#1f3a5a" stroke-width="3"/>
-      <polygon points="36,30 33,12 48,24" fill="#ffffff" stroke="#1f3a5a" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="38,27 36,16 45,24" fill="#ffb7c5"/>
-      <polygon points="72,30 75,12 60,24" fill="#ffffff" stroke="#1f3a5a" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="70,27 72,16 63,24" fill="#ffb7c5"/>
-      <circle cx="38" cy="26" r="4" fill="#6bb6f2" stroke="#1f3a5a" stroke-width="1.5"/>
-      <g id="face-awake">
-        <circle cx="47" cy="43" r="3" fill="#1f3a5a"/>
-        <circle cx="63" cy="43" r="3" fill="#1f3a5a"/>
-        <circle cx="48" cy="42" r="1" fill="#fff"/>
-        <circle cx="64" cy="42" r="1" fill="#fff"/>
-        <ellipse cx="41" cy="48" rx="3.5" ry="2" fill="#ffb7c5" opacity="0.7"/>
-        <ellipse cx="69" cy="48" rx="3.5" ry="2" fill="#ffb7c5" opacity="0.7"/>
-        <path d="M 51 49 Q 55 53 55 49 Q 55 53 59 49" fill="none" stroke="#1f3a5a" stroke-width="2" stroke-linecap="round"/>
-      </g>
-      <g id="face-sleep" style="display:none">
-        <path d="M 43 44 Q 47 48 51 44" fill="none" stroke="#1f3a5a" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M 59 44 Q 63 48 67 44" fill="none" stroke="#1f3a5a" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="55" cy="50" r="2" fill="#ffb7c5"/>
-      </g>
-      <g id="face-angry" style="display:none">
-        <path d="M 42 38 L 51 42" stroke="#1f3a5a" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M 68 38 L 59 42" stroke="#1f3a5a" stroke-width="2.5" stroke-linecap="round"/>
-        <ellipse cx="47" cy="44" rx="2" ry="3.5" fill="#ef5b5b"/>
-        <ellipse cx="63" cy="44" rx="2" ry="3.5" fill="#ef5b5b"/>
-        <path d="M 48 53 L 52 49 L 55 52 L 58 49 L 62 53 Z" fill="#ef5b5b" stroke="#1f3a5a" stroke-width="1.5"/>
-      </g>
-      <ellipse cx="40" cy="87" rx="6" ry="4" fill="#ffffff" stroke="#1f3a5a" stroke-width="2.5"/>
-      <ellipse cx="64" cy="87" rx="6" ry="4" fill="#ffffff" stroke="#1f3a5a" stroke-width="2.5"/>
-    </svg>
-  `;
-  document.body.appendChild(cat);
-
-  const bubble = document.getElementById('cat-bubble');
-  const faceAwake = document.getElementById('face-awake');
-  const faceSleep = document.getElementById('face-sleep');
-  const faceAngry = document.getElementById('face-angry');
-
-  let posX = window.innerWidth / 2 - 32;
-  let targetX = posX;
-  let direction = 1;
-  let state = 'idle';
+(function () {
+  let activeCat = null;
+  let placeholder = null;
+  let bubble = null;
+  let mode = 'static'; // 'static' | 'mini'
+  let animState = 'idle'; // 'idle' | 'walking' | 'jumping' | 'hissing' | 'sleeping'
+  let posX = 0;
+  let targetX = 0;
+  let facing = 1;
   let clickTimestamps = [];
+  let shrinkTimer = null;
   let sleepTimer = null;
   let bubbleTimer = null;
 
@@ -915,7 +879,7 @@ init();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(280, now);
       osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
-      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.start(now);
       osc.stop(now + 0.14);
@@ -940,121 +904,242 @@ init();
   }
 
   function showBubble(text, duration = 1400) {
+    if (!bubble) return;
     bubble.textContent = text;
     bubble.classList.add('show');
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), duration);
+    bubbleTimer = setTimeout(() => bubble && bubble.classList.remove('show'), duration);
   }
 
-  function setFace(mode) {
-    faceAwake.style.display = mode === 'awake' ? 'block' : 'none';
-    faceSleep.style.display = mode === 'sleep' ? 'block' : 'none';
-    faceAngry.style.display = mode === 'angry' ? 'block' : 'none';
+  function setAnim(next) {
+    if (!activeCat) return;
+    animState = next;
+    activeCat.classList.remove('cat-idle', 'cat-walking', 'cat-jumping', 'cat-hissing', 'cat-sleeping');
+    activeCat.classList.add('cat-' + next);
+    if (next === 'sleeping') showBubble('Zzz...', 1600);
   }
 
-  function setState(newState) {
-    state = newState;
-    cat.className = newState;
-    if (newState === 'sleeping') {
-      setFace('sleep');
-      showBubble('Zzz...', 1500);
-    } else if (newState === 'hissing') {
-      setFace('angry');
-    } else {
-      setFace('awake');
+  function getBannerBounds() {
+    const bannerEl = document.getElementById('banner');
+    const helloEl = document.querySelector('.hello');
+    const targetEl = (bannerEl && bannerEl.offsetHeight > 10) ? bannerEl : (helloEl || document.querySelector('main'));
+    if (!targetEl) {
+      return { left: 20, right: window.innerWidth - 74, top: 14 };
     }
+    const r = targetEl.getBoundingClientRect();
+    return {
+      left: Math.max(12, r.left + 8),
+      right: Math.max(r.left + 64, r.right - 62),
+      top: Math.max(8, r.top + (r.height - 54) / 2)
+    };
+  }
+
+  function moveToBannerMini() {
+    if (!activeCat || mode === 'mini') return;
+    const rect = activeCat.getBoundingClientRect();
+    if (rect.width === 0) return;
+
+    // Keep layout space at the original spot so the to-do card doesn't jump
+    placeholder = document.createElement('div');
+    placeholder.style.width = rect.width + 'px';
+    placeholder.style.height = rect.height + 'px';
+    placeholder.style.flex = 'none';
+    activeCat.parentNode.insertBefore(placeholder, activeCat);
+
+    // Move cat to body so it can float over the banner
+    document.body.appendChild(activeCat);
+    activeCat.style.left = rect.left + 'px';
+    activeCat.style.top = rect.top + 'px';
+    activeCat.style.width = rect.width + 'px';
+
+    requestAnimationFrame(() => {
+      const b = getBannerBounds();
+      mode = 'mini';
+      activeCat.classList.add('cat-mini');
+      posX = Math.min(Math.max(rect.left, b.left), b.right);
+      targetX = posX;
+      activeCat.style.left = posX + 'px';
+      activeCat.style.top = b.top + 'px';
+      setAnim('jumping');
+      setTimeout(() => { if (animState === 'jumping') setAnim('idle'); }, 500);
+    });
+  }
+
+  function returnToStaticSpot() {
+    if (!activeCat) return;
+    clearTimeout(shrinkTimer);
+
+    if (mode === 'mini' && placeholder && placeholder.parentNode) {
+      const dest = placeholder.getBoundingClientRect();
+      activeCat.style.left = dest.left + 'px';
+      activeCat.style.top = dest.top + 'px';
+      activeCat.style.width = dest.width + 'px';
+
+      setTimeout(() => {
+        if (!placeholder || !placeholder.parentNode) return;
+        activeCat.classList.remove('cat-mini');
+        activeCat.style.left = '';
+        activeCat.style.top = '';
+        activeCat.style.width = '';
+        activeCat.style.transform = '';
+        if (bubble) bubble.style.transform = 'translateX(-50%)';
+        placeholder.parentNode.insertBefore(activeCat, placeholder);
+        placeholder.remove();
+        placeholder = null;
+        mode = 'static';
+        facing = 1;
+        setAnim('idle');
+        scheduleShrink();
+      }, 460);
+    } else {
+      scheduleShrink();
+    }
+  }
+
+  function scheduleShrink() {
+    clearTimeout(shrinkTimer);
+    shrinkTimer = setTimeout(() => {
+      if (mode === 'static' && animState !== 'hissing') {
+        moveToBannerMini();
+      }
+    }, 3000); // 3 seconds before shrinking onto the banner
   }
 
   function resetSleepTimer() {
     clearTimeout(sleepTimer);
     sleepTimer = setTimeout(() => {
-      if (state !== 'hissing' && state !== 'jumping') {
-        setState('sleeping');
+      if (animState !== 'hissing' && animState !== 'jumping') {
+        setAnim('sleeping');
       }
-    }, 10000);
+    }, 10000); // 10 seconds of inactivity -> sleep
   }
 
-  function pickNewWanderTarget() {
-    if (state === 'sleeping' || state === 'hissing' || state === 'jumping') return;
-    const maxX = Math.min(window.innerWidth - 74, (window.innerWidth + 504) / 2 - 74);
-    const minX = Math.max(10, (window.innerWidth - 504) / 2 + 10);
+  function setupCat(el) {
+    if (!el || el.dataset.catReady) return;
+    el.dataset.catReady = '1';
+    activeCat = el;
+    mode = 'static';
 
-    if (Math.random() < 0.4) {
-      setState('idle');
-    } else {
-      targetX = minX + Math.random() * (maxX - minX);
-      if (Math.abs(targetX - posX) > 15) {
-        direction = targetX > posX ? 1 : -1;
-        setState('walking');
-      }
-    }
-  }
+    // Wrap existing images inside an inner animation wrapper so scaleX flip doesn't clash with keyframes
+    const wrap = document.createElement('div');
+    wrap.className = 'cat-anim-wrap';
+    while (el.firstChild) wrap.appendChild(el.firstChild);
 
-  function update() {
-    if (state === 'walking') {
-      const dx = targetX - posX;
-      if (Math.abs(dx) < 2) {
-        posX = targetX;
-        setState('idle');
-      } else {
-        posX += Math.sign(dx) * 1.1;
-      }
-    }
-    cat.style.left = posX + 'px';
-    cat.style.transform = `scaleX(${direction})`;
-    bubble.style.transform = `translateX(-50%) scaleX(${direction})`;
-    requestAnimationFrame(update);
-  }
+    bubble = document.createElement('div');
+    bubble.id = 'cat-bubble';
 
-  cat.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const now = Date.now();
-    clickTimestamps = clickTimestamps.filter(t => now - t < 1800);
-    clickTimestamps.push(now);
+    const z1 = document.createElement('span');
+    z1.className = 'cat-zzz zzz-1';
+    z1.textContent = 'z';
 
+    const z2 = document.createElement('span');
+    z2.className = 'cat-zzz zzz-2';
+    z2.textContent = 'Z';
+
+    el.appendChild(bubble);
+    el.appendChild(z1);
+    el.appendChild(z2);
+    el.appendChild(wrap);
+
+    setAnim('idle');
+    scheduleShrink();
     resetSleepTimer();
 
-    if (clickTimestamps.length >= 4) {
-      setState('hissing');
-      playSound('hiss');
-      showBubble('HISSS! 😾', 1500);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      clickTimestamps = clickTimestamps.filter(t => now - t < 1800);
+      clickTimestamps.push(now);
+      resetSleepTimer();
 
-      setTimeout(() => {
+      // Rapid clicks (4+ times) -> Hiss & return big to original static spot
+      if (clickTimestamps.length >= 4) {
         clickTimestamps = [];
-        const escapeDir = posX > window.innerWidth / 2 ? -1 : 1;
-        direction = escapeDir;
-        targetX = Math.max(16, Math.min(window.innerWidth - 80, posX + escapeDir * 110));
-        setState('walking');
-      }, 650);
-      return;
+        setAnim('hissing');
+        playSound('hiss');
+        showBubble('HISSS! 😾', 1500);
+        setTimeout(() => {
+          returnToStaticSpot();
+        }, 550);
+        return;
+      }
+
+      // Single click -> Hop / Plop
+      if (animState !== 'hissing') {
+        const wasSleeping = animState === 'sleeping';
+        setAnim('jumping');
+        playSound('plop');
+        showBubble(wasSleeping ? 'Mrrp?!' : 'Meow! ♪', 900);
+        setTimeout(() => {
+          if (animState === 'jumping') setAnim('idle');
+        }, 500);
+      }
+    });
+  }
+
+  function pickWanderTarget() {
+    if (!activeCat || mode !== 'mini') return;
+    if (animState === 'sleeping' || animState === 'hissing' || animState === 'jumping') return;
+
+    const b = getBannerBounds();
+    if (Math.random() < 0.35) {
+      setAnim('idle');
+    } else {
+      targetX = b.left + Math.random() * Math.max(10, b.right - b.left);
+      if (Math.abs(targetX - posX) > 12) {
+        facing = targetX > posX ? 1 : -1;
+        setAnim('walking');
+      }
     }
+  }
 
-    if (state !== 'hissing') {
-      const wasSleeping = state === 'sleeping';
-      setState('jumping');
-      playSound('plop');
-      showBubble(wasSleeping ? 'Mrrp?!' : 'Meow! ♪', 900);
+  function tick() {
+    if (activeCat && mode === 'mini') {
+      const b = getBannerBounds();
+      activeCat.style.top = b.top + 'px';
 
-      setTimeout(() => {
-        if (state === 'jumping') setState('idle');
-      }, 500);
+      if (animState === 'walking') {
+        const dx = targetX - posX;
+        if (Math.abs(dx) < 2) {
+          posX = targetX;
+          setAnim('idle');
+        } else {
+          posX += Math.sign(dx) * 1.1;
+        }
+      }
+      activeCat.style.left = posX + 'px';
+      activeCat.style.transform = `scaleX(${facing})`;
+      if (bubble) bubble.style.transform = `translateX(-50%) scaleX(${facing})`;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Watch for when your app renders .catbox or .cat-mascot
+  const observer = new MutationObserver(() => {
+    const found = document.querySelector('.catbox, .cat-mascot');
+    if (found && found !== activeCat) {
+      if (placeholder) { placeholder.remove(); placeholder = null; }
+      setupCat(found);
     }
   });
+  observer.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
 
+  // Reset 10s inactivity sleep timer on user activity
   ['pointerdown', 'keydown', 'scroll'].forEach(evt => {
     window.addEventListener(evt, () => {
-      if (state === 'sleeping') {
-        setState('idle');
+      if (animState === 'sleeping') {
+        setAnim('idle');
         showBubble('Yawn~', 1000);
       }
       resetSleepTimer();
     }, { passive: true });
   });
 
-  cat.style.left = posX + 'px';
-  resetSleepTimer();
-  setInterval(pickNewWanderTarget, 3200);
-  requestAnimationFrame(update);
+  // Initial check + loops
+  const initialCat = document.querySelector('.catbox, .cat-mascot');
+  if (initialCat) setupCat(initialCat);
+  setInterval(pickWanderTarget, 3000);
+  requestAnimationFrame(tick);
 })();
 </script> 
 </body>
