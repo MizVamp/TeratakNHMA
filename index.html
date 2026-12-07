@@ -93,7 +93,9 @@ nav button.on{background:var(--tile);color:var(--ink)}
 .chip.g{background:#d6f0de;color:#2c7a4b}.chip.o{background:#ffe6b8;color:#8a5a10}.chip.r{background:#ffd2d2;color:#a3283a}
 .plate{display:inline-block;border:2.4px solid #222;border-radius:9px;background:#fff;color:#1e2432;font-weight:600;font-size:19px;letter-spacing:.07em;padding:3px 14px}
 .vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--tile);border:1.2px solid var(--accent2);border-radius:14px;padding:8px 12px;margin-top:8px}
-.vrow small{display:block}.vrow b{font-weight:500}.editbtn{background:var(--accent2);color:var(--ink);padding:6px 10px;font-size:12px;border-radius:10px;flex:none}
+.vrow small{display:block}.vrow b{font-weight:500}.editbtn{background:var(--accent2);color:var(--ink);padding:5px 9px;font-size:11.5px;border-radius:10px;flex:none;align-self:flex-start;margin-top:2px}
+.item>.x{flex:none;align-self:flex-start;padding:4px 6px}
+.item>span{overflow-wrap:anywhere}.item>span .badge{display:inline-block;white-space:normal;max-width:100%;margin:5px 6px 0 0}.item>span small{display:inline-block;max-width:100%}.item>b{flex:none;white-space:nowrap}
 .fab{width:42px;height:42px;border-radius:50%;padding:0;font-size:26px;line-height:1;box-shadow:0 4px 10px rgba(60,100,150,.3);border:2px solid #fff}
 .total{text-align:right;margin-top:12px;font-size:17px}.total b{color:var(--deep)}
 .sheet{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center}
@@ -355,7 +357,7 @@ function listHtml(k){
   if(k=="groc"){return CATS.map(c=>{var g=a.filter(x=>(x.cat||classify(x.t))==c.id);g=g.filter(x=>!x.d).concat(g.filter(x=>x.d));if(!g.length)return "";
     return `<div class="cath">${c.n}</div>`+g.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('groc','${x.id}')"><span>${esc(x.t)}</span><select class="mini" onchange="setCat('${x.id}',this.value)">${CATS.map(z=>`<option value="${z.id}" ${z.id==c.id?'selected':''}>${z.n}</option>`).join("")}</select><button class="x" onclick="del('groc','${x.id}')">✕</button></div>`).join("")}).join("")}
   var open=k=="tasks"?a.slice().sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")):a;open=open.filter(x=>!x.d).concat(open.filter(x=>x.d));
-  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span>${k=="tasks"?`<button class="editbtn" onclick="editTask('${x.id}')">Edit</button>`:""}<button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
+  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<br><span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span>${k=="tasks"?`<button class="editbtn" onclick="editTask('${x.id}')">Edit</button>`:""}<button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
 }
 /* grocery history ("buy again") */
 function ghistHtml(){
@@ -418,7 +420,7 @@ function vehHtml(){
 function vheadHtml(v){return `<div style="display:flex;align-items:center;gap:12px">${ic("veh").replace('class="ic"','class="ic" style="width:42px;height:42px"')}<div style="flex:1">${vplate(v)}<br><small>${esc([v.brand,v.model].filter(Boolean).join(" "))}${v.year?" · "+esc(v.year):""}</small></div><button class="ghost" onclick="vForm('${v.id}')">Edit</button></div>${vRows(v)}${v.notes?`<p><small>${esc(v.notes)}</small></p>`:""}`}
 function vehLogHtml(){
   var l=vmonth(vsel).sort((a,b)=>xd(b).localeCompare(xd(a))||(b.ts||0)-(a.ts||0));
-  return `<div class="calh"><button class="ghost" onclick="vmv(-1)">‹</button><b>${mname(vm.y,vm.m)}</b><button class="ghost" onclick="vmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.shop?" · "+esc(x.shop):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}<button class="x" onclick="del('vmaint','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No maintenance this month 😺</div>')+`<div class="total">Total: <b>${fm(vsum(l))}</b></div>`}
+  return `<div class="calh"><button class="ghost" onclick="vmv(-1)">‹</button><b>${mname(vm.y,vm.m)}</b><button class="ghost" onclick="vmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.shop?" · "+esc(x.shop):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}<button class="editbtn" onclick="editMaint('${x.id}')">Edit</button><button class="x" onclick="del('vmaint','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No maintenance this month 😺</div>')+`<div class="total">Total: <b>${fm(vsum(l))}</b></div>`}
 function vmv(n){vm.m+=n;if(vm.m<0){vm.m=11;vm.y--}if(vm.m>11){vm.m=0;vm.y++}$("vlist").innerHTML=vehLogHtml()}
 function vOpen(id){vsel=id;render();window.scrollTo(0,0)}
 function vBack(){vsel=null;render()}
@@ -526,6 +528,14 @@ async function add(){
   var ref=db.collection(tab).doc();run(ref.set(o));i.value="";if(tab=="chat")pingNtfy();
 }
 
+function editMaint(id){
+  var x=S.vmaint.find(z=>z.id==id);if(!x)return;
+  showSheet(`<h2>Edit maintenance</h2><label>What was done</label><input id="em_t" value="${esc(x.t)}"><label>Date</label><input id="em_d" type="date" value="${esc(xd(x))}"><label>Amount</label><input id="em_a" type="number" step="0.01" inputmode="decimal" value="${esc(x.a)}"><label>Workshop (optional)</label><input id="em_s" value="${esc(x.shop||"")}"><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveMaintEdit('${id}')">Save</button></div>`);
+}
+function saveMaintEdit(id){
+  var t=$("em_t").value.trim(),a=parseFloat($("em_a").value);if(!t||isNaN(a)){msg("Please enter what was done and the amount 💙");return}
+  var d=$("em_d").value||todayStr();run(db.doc("vmaint/"+id).update({t:t,a:a,date:d,shop:$("em_s").value.trim()}));vm={y:+d.slice(0,4),m:+d.slice(5,7)-1};closeSheet();
+}
 function editTask(id){
   var x=S.tasks.find(z=>z.id==id);if(!x)return;
   var r=x.rep||{t:"none",n:3};
