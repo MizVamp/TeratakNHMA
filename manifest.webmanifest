@@ -9,15 +9,8 @@
   "background_color": "#eef7ff",
   "theme_color": "#bfe1fb",
   "icons": [
-    {
-      "src": "./icons/teratak-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./icons/teratak-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "./icons/teratak-v2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/teratak-v2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/teratak-v2-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
