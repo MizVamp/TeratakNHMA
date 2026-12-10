@@ -970,6 +970,7 @@ var FD={
 };
 function SXF(s){return[["t","What for","text","e.g. Yuran KAFA",1],["a","Amount","number","0.00",1],s=="paid"?["date","Date paid","date","",1]:["due","Due date (optional)","date","",0]]}
 function schForm(k,id,st){
+  if(k=="stime"){timeForm(id);return}
   photoReset("sx");photoReset("sn");
   var x=id?S[k].find(z=>z.id==id):null;if(id&&!x)return;
   var s2=k=="sexp"?(x?x.st:st):"",f=k=="sexp"?SXF(s2):FD[k].f,hd=k=="sexp"?"expense":FD[k].h;
@@ -1049,10 +1050,44 @@ function schBought(id){
 function bookHtml(){var l=mine("sbook"),BS={have:"Have it",need:"Need to buy",lent:"Lent out"};
   return `<div class="card"><h2>📚 Books <button class="fab" style="margin-left:auto" onclick="schForm('sbook')">+</button></h2>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${esc(x.sb||"")}</small> <span class="badge">${BS[x.bs]||BS.have}</span>${x.bs=="need"?`<br><button class="ghost" style="margin-top:6px" onclick="schBookBuy('${x.id}')">+ Add to buy list</button>`:""}</span><button class="editbtn" onclick="schForm('sbook','${x.id}')">Edit</button><button class="x" onclick="del('sbook','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No books yet 😺</div>')+`</div>`}
 function schBookBuy(id){var x=S.sbook.find(z=>z.id==id);if(!x||!db||!canWrite)return;run(db.doc("sbuy/"+uid()).set({t:("Book: "+x.t).slice(0,120),n:"",d:false,sch:x.sch,ts:Date.now()}));msg("Added to the buy list 💙")}
-function timeHtml(){var l=mine("stime"),D=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],h=`<div class="card"><h2>🕒 Timetable <button class="fab" style="margin-left:auto" onclick="schForm('stime')">+</button></h2>`;
-  for(var i=1;i<=7;i++){var r=l.filter(x=>x.dy==i).sort((a,b)=>(a.tm||"").localeCompare(b.tm||""));if(!r.length)continue;
-    h+=`<div class="cath">${D[i]}</div>`+r.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${esc(x.tm||"")}${x.nt?" · "+esc(x.nt):""}</small></span><button class="editbtn" onclick="schForm('stime','${x.id}')">Edit</button><button class="x" onclick="del('stime','${x.id}')">✕</button></div>`).join("")}
-  return h+(l.length?"":'<div class="empty">No timetable yet 😺</div>')+`<small>Timetable changed? Tap Edit on the slot.</small></div>`}
+var PAL=["#fde2e4","#ffe5b4","#fff1b0","#d8f3dc","#cff0e0","#d0ecfb","#dbe4ff","#e5dbff","#f8d7f0","#e8e8e8"],TDAY=["","Mon","Tue","Wed","Thu","Fri","Sat","Sun"],TDAYL=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+var skey=n=>String(n||"").trim().toUpperCase().slice(0,40);
+function subCol(n){var m=(S.sset[0]||{}).subcol||{},k=skey(n);if(okHex(m[k]))return m[k];var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+var byTm=(a,b)=>(a.tm||"").localeCompare(b.tm||"");
+function ttBlock(x){return `<div style="display:flex;align-items:center;gap:8px;background:${subCol(x.t)};color:${SINK};border-radius:12px;padding:8px 10px;margin-top:6px"><span style="flex:1"><b>${esc(x.t)}</b><br><small style="color:inherit;opacity:.85">${esc(x.tm||"")}${x.te?" – "+esc(x.te):""}${x.tc?" · "+esc(x.tc):""}${x.nt?" · "+esc(x.nt):""}</small></span><button class="editbtn" onclick="timeForm('${x.id}')">Edit</button><button class="x" onclick="del('stime','${x.id}')">✕</button></div>`}
+function todayTT(){var dy=new Date().getDay()||7,l=mine("stime").filter(x=>x.dy==dy).sort(byTm);return l.length?`<div class="card"><h2>🕒 Today · ${TDAYL[dy]}</h2>${l.map(ttBlock).join("")}</div>`:""}
+function schTv(v){SCH.tv=v;schRefresh()}
+function weekView(l){var ds=[1,2,3,4,5,6,7].filter(i=>l.some(x=>x.dy==i));
+  return `<div style="display:grid;grid-template-columns:repeat(${ds.length},minmax(0,1fr));gap:4px;margin-top:10px">`+ds.map(i=>`<div><div style="text-align:center;font-weight:500;font-size:12px">${TDAY[i]}</div>`+l.filter(x=>x.dy==i).sort(byTm).map(x=>`<div onclick="timeForm('${x.id}')" style="background:${subCol(x.t)};color:${SINK};border-radius:8px;padding:4px 2px;margin-top:4px;font-size:11px;text-align:center;word-break:break-word"><b style="font-size:12px">${esc(x.t)}</b><br>${esc(x.tm||"")}${x.te?"<br>"+esc(x.te):""}</div>`).join("")+`</div>`).join("")+`</div>`}
+function timeHtml(){var l=mine("stime"),v=SCH.tv||"day";
+  var h=`<div class="card"><h2>🕒 Timetable <button class="fab" style="margin-left:auto" onclick="timeForm()">+</button></h2><div class="chips" style="margin-top:0"><button class="${v=="day"?"":"off"}" onclick="schTv('day')">By day</button><button class="${v=="week"?"":"off"}" onclick="schTv('week')">Week</button></div>`;
+  if(!l.length)return h+'<div class="empty">No timetable yet 😺</div></div>';
+  if(v=="week")return h+weekView(l)+`<small>Tap a block to edit it.</small></div>`;
+  for(var i=1;i<=7;i++){var r=l.filter(x=>x.dy==i).sort(byTm);if(r.length)h+=`<div class="cath">${TDAYL[i]}</div>`+r.map(ttBlock).join("")}
+  return h+`<small>Timetable changed? Tap Edit on the slot.</small></div>`}
+function tfPal(c){return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><button type="button" class="ghost" style="${c?"":"outline:2px solid var(--deep);"}" onclick="tfCol('')">Auto</button>`+PAL.map(q=>`<button type="button" aria-label="colour" onclick="tfCol('${q}')" style="width:34px;height:34px;padding:0;border-radius:50%;background:${q};border:1.5px solid var(--accent2);${q==c?"outline:2px solid var(--deep);":""}"></button>`).join("")+`<input type="color" value="${c||"#d0ecfb"}" style="width:44px;height:34px;padding:0" onchange="tfCol(this.value)"></div>`}
+function tfCol(c){if(c&&!okHex(c))return;$("tf_c").value=c;$("tf_pal").innerHTML=tfPal(c)}
+function tfSub(){var m=(S.sset[0]||{}).subcol||{},k=skey($("tf_t").value);if(okHex(m[k]))tfCol(m[k])}
+function timeForm(id){
+  var x=id?S.stime.find(z=>z.id==id):null;if(id&&!x)return;
+  var m=(S.sset[0]||{}).subcol||{},cur=x&&okHex(m[skey(x.t)])?m[skey(x.t)]:"",td=new Date().getDay()||7;
+  var days=x?`<label>Day</label><select id="tf_dy">${TDAYL.slice(1).map((n,i)=>`<option value="${i+1}" ${x.dy==i+1?"selected":""}>${n}</option>`).join("")}</select>`
+    :`<label>Days (tick all that apply)</label><div>${TDAY.slice(1).map((n,i)=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:0 12px 8px 0"><input type="checkbox" class="tfd" value="${i+1}" ${i+1==td?"checked":""} style="width:auto;margin:0">${n}</label>`).join("")}</div>`;
+  showSheet(`<h2>${x?"Edit":"Add"} timetable slot</h2>${days}<div class="row"><div style="flex:1"><label>From</label><input id="tf_s" type="time" value="${esc(x?x.tm||"":"")}"></div><div style="flex:1"><label>Until</label><input id="tf_e" type="time" value="${esc(x?x.te||"":"")}"></div></div><label>Subject</label><input id="tf_t" maxlength="60" value="${esc(x?x.t:"")}" onchange="tfSub()"><label>Teacher (optional)</label><input id="tf_tc" maxlength="60" value="${esc(x?x.tc||"":"")}"><label>Note (optional)</label><input id="tf_n" maxlength="100" value="${esc(x?x.nt||"":"")}"><label>Colour for this subject</label><input type="hidden" id="tf_c" value="${cur}"><div id="tf_pal">${tfPal(cur)}</div><small>Every slot with the same subject shares this colour. Auto picks one for you.</small><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="timeSave('${id||""}')">Save</button></div>`)}
+function timeSave(id){
+  if(!db||!canWrite)return;var x=id?S.stime.find(z=>z.id==id):null,tt=/^\d{2}:\d{2}$/,t=$("tf_t").value.trim(),s=$("tf_s").value,e=$("tf_e").value,col=$("tf_c").value;
+  if(!t){msg("Please fill in the subject 💙");return}
+  if(!tt.test(s)){msg("Please set the start time 💙");return}
+  if(e&&(!tt.test(e)||e<=s)){msg("The end time must be after the start time 💙");return}
+  var days=x?[parseInt($("tf_dy").value)||1]:Array.prototype.map.call(document.querySelectorAll(".tfd:checked"),i=>parseInt(i.value)).filter(n=>n>=1&&n<=7);
+  if(!days.length){msg("Please tick at least one day 💙");return}
+  var o={tm:s,te:e,t:t.slice(0,60),tc:$("tf_tc").value.trim().slice(0,60),nt:$("tf_n").value.trim().slice(0,100)};
+  var sx=S.sset[0],d2=Object.assign({},sx||{}),mp=Object.assign({},d2.subcol||{}),k=skey(t);delete d2.id;
+  if(okHex(col))mp[k]=col;else delete mp[k];d2.subcol=mp;if(!d2.ts)d2.ts=Date.now();
+  var chg=sx?JSON.stringify(sx.subcol||{})!=JSON.stringify(mp):Object.keys(mp).length>0;
+  closeSheet();if(chg)run(db.doc("sset/"+(sx?sx.id:uid())).set(d2));
+  if(x){var d=Object.assign({},x,o,{dy:days[0]});delete d.id;run(db.doc("stime/"+id).set(d))}
+  else days.forEach(dy=>run(db.doc("stime/"+uid()).set(Object.assign({},o,{dy:dy,sch:SCH.sid,ts:Date.now()}))))}
 function contHtml(){var l=mine("scont");
   return `<div class="card"><h2>📞 Contacts <button class="fab" style="margin-left:auto" onclick="schForm('scont')">+</button></h2>`+(l.length?l.map(x=>{var wa=waLink(x.ph),tl=telNo(x.ph);
     return `<div class="item"><span><b>${esc(x.n)}</b><br><small>${esc(x.r||"")}${x.r?" · ":""}${esc(x.ph||"")}</small><br>${wa?`<a class="lnk" href="${wa}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a> `:""}${tl?`<a class="lnk" href="tel:${esc(tl)}">📞 Call</a>`:""}</span><button class="editbtn" onclick="schForm('scont','${x.id}')">Edit</button><button class="x" onclick="del('scont','${x.id}')">✕</button></div>`}).join(""):'<div class="empty">No contacts yet 😺</div>')+`</div>`}
@@ -1073,7 +1108,7 @@ function dashHtml(){
   var ev=S.events.filter(e=>e.sch==SCH.sid&&(e.end||e.date)>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
   var paid=mine("sexp").filter(x=>x.st=="paid"&&xd(x).slice(0,7)==ym).reduce(sumA,0),top=mine("sexp").filter(x=>x.st=="topay").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")),buy=mine("sbuy").filter(x=>!x.d);
   return `<div class="card" style="text-align:center">${v?`<div style="font-size:15px;line-height:1.7">${esc(v)}</div>`:'<small>Add your Malay verses in Settings. A new one will show here every 3 hours.</small>'}</div>`
-  +`<div class="banner" style="text-align:center"><span class="badge" style="margin:0 0 4px">${esc(q[0])}</span><br>${esc(q[1])}</div>`+holCard()
+  +`<div class="banner" style="text-align:center"><span class="badge" style="margin:0 0 4px">${esc(q[0])}</span><br>${esc(q[1])}</div>`+holCard()+todayTT()
   +`<div class="card"><h2>📌 School events <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">Nothing coming up 😺</div>'}</div>`
   +`<div class="card"><small>${esc(s.n)} · spending this month</small><div style="font-size:24px;font-weight:500">${fm(paid)}</div><small>Waiting to pay: ${fm(top.reduce(sumA,0))}</small></div>`
   +`<div class="card"><h2>🧾 To pay</h2>${top.length?payRows(top.slice(0,5),false):'<div class="empty">Nothing waiting 😺</div>'}<h2 style="margin-top:14px">🛒 To buy</h2>${buy.length?buyRows(buy.slice(0,5)):'<div class="empty">Nothing to buy 😺</div>'}</div>`}
@@ -1106,7 +1141,7 @@ function schDataset(){var by=(a,b)=>(a.a||a.date||"").localeCompare(b.a||b.date|
    {n:"Stationery",h:["School","Item","Left","Keep at least"],r:S.sstock.map(x=>[sn(x),x.t||"",Number(x.q||0),x.min==null?"":Number(x.min)])},
    {n:"School to buy",h:["School","Item","How many","Done"],r:S.sbuy.map(x=>[sn(x),x.t||"",x.n||"",x.d?"Yes":"No"])},
    {n:"School books",h:["School","Title","Subject","Status"],r:S.sbook.map(x=>[sn(x),x.t||"",x.sb||"",x.bs||"have"])},
-   {n:"School timetable",h:["School","Day","Time","Subject","Note"],r:S.stime.map(x=>[sn(x),DD[x.dy]||"",x.tm||"",x.t||"",x.nt||""])},
+   {n:"School timetable",h:["School","Day","From","Until","Subject","Teacher","Note"],r:S.stime.map(x=>[sn(x),DD[x.dy]||"",x.tm||"",x.te||"",x.t||"",x.tc||"",x.nt||""])},
    {n:"School contacts",h:["School","Name","Role","Phone"],r:S.scont.map(x=>[sn(x),x.n||"",x.r||"",x.ph||""])},
    {n:"School notes",h:["School","Note"],r:S.snote.map(x=>[sn(x),x.t||""])}]}
 function dataset(){return dataset0().concat(schDataset())}
