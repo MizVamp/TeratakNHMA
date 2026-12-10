@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob: data:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teratak NHMA</title>
 <meta name="theme-color" content="#bfe1fb">
@@ -645,11 +645,29 @@ function processImage(file,max,q){return new Promise((res,rej)=>{var fr=new File
   var s2=Math.min(1,96/Math.max(w,h)),c2=document.createElement("canvas");c2.width=Math.max(1,Math.round(w*s2));c2.height=Math.max(1,Math.round(h*s2));c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);res({img:c.toDataURL("image/jpeg",q),th:c2.toDataURL("image/jpeg",.6)})};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 function photoPick(w){return `<div style="margin-top:10px"><input type="file" id="pf_${w}" accept="image/*" style="display:none" onchange="pickPhoto('${w}',this)"><button type="button" class="out" onclick="$('pf_${w}').click()">📷 Add receipt / invoice photo (optional)</button><div id="pp_${w}"></div></div>`}
 async function pickPhoto(w,inp){var f=inp.files[0];if(!f)return;try{var r=await processImage(f,1000,.72);pend[w]=r;$("pp_"+w).innerHTML=`<div class="item"><img class="thumb" src="${r.th}" alt=""><span><small>Photo ready</small></span><button class="x" type="button" onclick="photoReset('${w}')">Remove</button></div>`}catch(e){msg("Couldn’t read that photo 😿")}}
-function photoReset(w){pend[w]=null;var p=$("pp_"+w);if(p)p.innerHTML="";var f=$("pf_"+w);if(f)f.value=""}
+function photoReset(w){pend[w]=null;var p=$("pp_"+w);if(p)p.innerHTML="";var f=$("pf_"+w);if(f)f.value="";var q=$("pdf_"+w);if(q)q.value=""}
+function schoolProofPick(){return `<div style="margin-top:10px"><small>You can attach either a photo or a PDF receipt (optional).</small><div class="row"><input type="file" id="pf_sx" accept="image/*" style="display:none" onchange="pickPhoto('sx',this)"><button type="button" class="out" style="flex:1" onclick="$('pf_sx').click()">📷 Upload photo</button><input type="file" id="pdf_sx" accept="application/pdf,.pdf" style="display:none" onchange="pickSchoolPdf(this)"><button type="button" class="out" style="flex:1" onclick="$('pdf_sx').click()">📄 Upload PDF</button></div><div id="pp_sx"></div></div>`}
+function pickSchoolPdf(inp){var f=inp.files[0];if(!f)return;if(f.type!=="application/pdf"&&!/\\.pdf$/i.test(f.name)){msg("Please choose a PDF file 💙");inp.value="";return}if(f.size>5*1024*1024){msg("PDF must be 5 MB or smaller 💙");inp.value="";return}
+  var fr=new FileReader();fr.onload=()=>{pend.sx={pdf:fr.result,name:f.name};var p=$("pp_sx");if(p)p.innerHTML=`<div class="item"><span>📄 <b>${esc(f.name)}</b><br><small>PDF ready · ${(f.size/1024/1024).toFixed(2)} MB</small></span><button class="x" type="button" onclick="photoReset('sx')">Remove</button></div>`};fr.onerror=()=>msg("Couldn’t read that PDF 😿");fr.readAsDataURL(f)
+}
 function saveRimg(id,img){return api("items",{method:"POST",body:{id:id,kind:"rimg",data:{img:img}}})}
+function saveRpdf(id,pdf,name){return api("items",{method:"POST",body:{id:id,kind:"rimg",data:{pdf:pdf,name:name,mime:"application/pdf"}}})}
 async function viewR(id){
-  if(!id)return;try{if(!rc[id]){var r=await api("items?id=eq."+id+"&select=data");if(!r||!r[0]){msg("That photo isn’t available 😿");return}rc[id]=r[0].data.img}
-    var d=document.createElement("div");d.className="ov";d.onclick=()=>d.remove();d.innerHTML=`<img src="${rc[id]}" alt="receipt">`;document.body.appendChild(d)}catch(e){msg("Couldn’t open the photo 😿")}
+  if(!id)return;try{
+    var data=rc[id];if(!data){var r=await api("items?id=eq."+id+"&select=data");if(!r||!r[0]){msg("That receipt isn’t available 😿");return}data=r[0].data;rc[id]=data}
+    var d=document.createElement("div");d.className="ov";
+    if(data.pdf){
+      var raw=atob(data.pdf.split(",")[1]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([a],{type:"application/pdf"}));
+      d.style.cssText="flex-direction:column;gap:10px";
+      d.innerHTML=`<div style="width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;color:#fff"><b>${esc(data.name||"Payment receipt.pdf")}</b><button type="button" onclick="this.closest('.ov').remove()">Close ✕</button></div><iframe title="PDF receipt" src="${url}" style="width:100%;max-width:900px;height:85vh;background:#fff;border:0;border-radius:10px"></iframe>`;
+      d.addEventListener("click",e=>{if(e.target===d)d.remove()});
+      var obs=new MutationObserver(()=>{if(!document.body.contains(d)){URL.revokeObjectURL(url);obs.disconnect()}});obs.observe(document.body,{childList:true});
+    }else{
+      d.onclick=()=>d.remove();d.innerHTML=`<img src="${data.img||data}" alt="receipt">`;
+    }
+    document.body.appendChild(d)
+  }catch(e){msg("Couldn’t open the receipt 😿")}
 }
 var ed=null,CW=600,CH=565;
 function openPhoto(slot){
@@ -874,7 +892,7 @@ var rng=h=>h.a==h.b?fd(h.a):fd(h.a)+" – "+fd(h.b);
 function waLink(p){var d=String(p||"").replace(/\D/g,"");if(d.charAt(0)=="0")d="60"+d.slice(1);return d.length>=9&&d.length<=15?"https://wa.me/"+d:""}
 function telNo(p){var d=String(p||"").replace(/[^\d+]/g,"");return d.length>=6?d:""}
 function mapLink(s){var u=(s.mp||"").trim();try{var x=new URL(u);if(x.protocol=="https:"&&/(^|\.)(google\.com|goo\.gl)$/.test(x.hostname))return x.href}catch(e){}return s.ad?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.ad+" "+(s.n||"")):""}
-function thumbS(x){return x.th&&isU(x.rid)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.th)?`<img class="thumb" src="${x.th}" alt="photo" onclick="viewR('${x.rid}')">`:""}
+function thumbS(x){if(!isU(x.rid))return "";if(x.pt=="pdf")return `<button type="button" class="ghost" style="padding:5px 8px;font-size:11px;flex:none" onclick="viewR('${x.rid}')">📄 PDF</button>`;return x.th&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.th)?`<img class="thumb" src="${x.th}" alt="photo" onclick="viewR('${x.rid}')">`:""}
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var localMs=()=>Date.now()-new Date().getTimezoneOffset()*60000;
 function verse(){
@@ -981,9 +999,9 @@ function infoHtml(){var s=curS(),ml=mapLink(s);
 /* ---- expenses (to pay / paid) ---- */
 function payRows(l,full){var t=todayStr();return l.map(x=>`<div class="item"><input type="checkbox" onchange="this.checked=false;schPaySheet('${x.id}')"><span><b>${esc(x.t)}</b>${full?"":" "+sBadge(x.sch)}<br><small>${x.due?(x.due<t?"Overdue · ":"Due ")+fd(x.due):"No due date"}</small></span><b>${fm(x.a)}</b>${full?`<button class="editbtn" onclick="schForm('sexp','${x.id}')">Edit</button><button class="x" onclick="del('sexp','${x.id}')">✕</button>`:""}</div>`).join("")}
 function schPaySheet(id){var x=S.sexp.find(z=>z.id==id);if(!x)return;
-  showSheet(`<h2>Mark as paid</h2><p><b>${esc(x.t)}</b> · ${fm(x.a)}</p><label>Date paid</label><input id="sp_d" type="date" value="${todayStr()}">${photoPick("sx")}<div class="row" style="margin-top:16px"><button class="out" onclick="photoReset('sx');closeSheet()">Cancel</button><button onclick="schPay('${id}')">Save as paid</button></div>`)}
+  showSheet(`<h2>Mark as paid</h2><p><b>${esc(x.t)}</b> · ${fm(x.a)}</p><label>Date paid</label><input id="sp_d" type="date" value="${todayStr()}">${schoolProofPick()}<div class="row" style="margin-top:16px"><button class="out" onclick="photoReset('sx');closeSheet()">Cancel</button><button onclick="schPay('${id}')">Save as paid</button></div>`)}
 async function schPay(id){var x=S.sexp.find(z=>z.id==id);if(!x||!db||!canWrite)return;var d=$("sp_d").value;if(!okD(d)){msg("Please pick the date 💙");return}
-  var u={st:"paid",date:d},p=pend.sx;if(p){u.rid=uid();u.th=p.th;await run(saveRimg(u.rid,p.img))}
+  var u={st:"paid",date:d},p=pend.sx;if(p){u.rid=uid();if(p.pdf){u.pt="pdf";await run(saveRpdf(u.rid,p.pdf,p.name))}else{u.th=p.th;await run(saveRimg(u.rid,p.img))}}
   pend.sx=null;photoReset("sx");closeSheet();SCH.xm={y:+d.slice(0,4),m:+d.slice(5,7)-1};run(db.doc("sexp/"+id).update(u))}
 function schXm(n){var m=SCH.xm;m.m+=n;if(m.m<0){m.m=11;m.y--}if(m.m>11){m.m=0;m.y++}schRefresh()}
 function expHtml(){
