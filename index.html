@@ -377,11 +377,11 @@ var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 /* ---------- events ---------- */
 function evItem(e,del){
   var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p&&del!=2?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
-  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b>${e.sch&&sName(e.sch)?' <span class="badge">'+esc(sName(e.sch))+'</span>':''}<br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${del==1?'':(e.time||e.loc?' · ':'')+fd(e.date)}</small>${ans}</span>${del!=2?`<button class="editbtn" onclick="editEvent('${e.id}')">Edit</button>`:''}${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
-function pastHtml(){var t=todayStr(),a=S.events.filter(e=>e.date&&e.date<t).sort((x,y)=>(y.date+(y.time||"")).localeCompare(x.date+(x.time||""))).slice(0,50);return a.length?a.map(e=>evItem(e,2)).join(""):'<div class="empty">No past events yet 😺</div>'}
+  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b>${e.sch&&sName(e.sch)?' <span class="badge">'+esc(sName(e.sch))+'</span>':''}<br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${evWhen(e,del)}</small>${ans}</span>${del!=2?`<button class="editbtn" onclick="editEvent('${e.id}')">Edit</button>`:''}${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+function pastHtml(){var t=todayStr(),a=S.events.filter(e=>e.date&&(e.end||e.date)<t).sort((x,y)=>(y.date+(y.time||"")).localeCompare(x.date+(x.time||""))).slice(0,50);return a.length?a.map(e=>evItem(e,2)).join(""):'<div class="empty">No past events yet 😺</div>'}
 function calGrid(home){
   var y=cm.y,m=cm.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=todayStr(),by={};
-  S.events.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+  S.events.forEach(e=>{evDays(e).forEach(d=>{(by[d]=by[d]||[]).push(e)})});
   var h=`<div class="calh"><button class="ghost" onclick="mv(-1)">‹</button><b>${mname(y,m)}</b><button class="ghost" onclick="mv(1)">›</button></div><div class="grid">`+["S","M","T","W","T","F","S"].map(d=>`<i class="wd">${d}</i>`).join("");
   for(var i=0;i<first;i++)h+="<i></i>";
   for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m+1)+"-"+pad(d),ev=by[ds]||[];
@@ -405,7 +405,7 @@ var thumbB=x=>x.th?`<img class="thumb" src="${x.th}" alt="receipt" onclick="view
 /* ---------- lists ---------- */
 function listHtml(k){
   var a=S[k];if(!a.length&&k!="events"&&k!="exp")return '<div class="empty">Nothing here yet 😺</div>';
-  if(k=="events"){var l=a.filter(e=>e.date==sel).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
+  if(k=="events"){var l=a.filter(e=>evCovers(e,sel)).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
   if(k=="exp"){var ym=em.y+"-"+pad(em.m+1),l=a.filter(x=>xd(x).slice(0,7)==ym).sort((p,q)=>xd(q).localeCompare(xd(p))||(q.ts||0)-(p.ts||0)),tt=l.reduce((z,x)=>z+Number(x.a||0),0);
     return `<div class="calh"><button class="ghost" onclick="xmv(-1)">‹</button><b>${mname(em.y,em.m)}</b><button class="ghost" onclick="xmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.note?" · "+esc(x.note):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}<button class="editbtn" onclick="editExpense('${x.id}')">Edit</button><button class="x" onclick="del('exp','${x.id}')">✕</button></div>`).join(""):'<div class="empty">No expenses this month 😺</div>')+`<div class="total">Total: <b>${fm(tt)}</b></div>`}
   if(k=="notes")return a.slice().reverse().map(x=>`<div class="item"><span>${esc(x.t)}<br><small>${esc(x.date)}</small></span><button class="x" onclick="del('notes','${x.id}')">✕</button></div>`).join("");
@@ -444,7 +444,7 @@ function genericTab(){
   return h;
 }
 function eventsHtml(){
-  return `<div class="card"><h2>${ic("events")} Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div><div class="card"><h2>🕰️ Past events</h2><div id="pastlist">${pastHtml()}</div></div>`;
+  return `<div class="card"><h2>${ic("events")} Calendar</h2><div id="cal">${calGrid()}</div></div><div class="card"><h2 id="seld">${fd(sel)}</h2><input id="inp" placeholder="Event name…"><div class="row"><input id="tm" type="time"><input id="loc" placeholder="📍 Place"></div><label style="margin-top:8px">Until (optional, for several days)</label><input id="ev_until" type="date"><button style="margin-top:8px" onclick="add()">Add</button><div id="list">${listHtml("events")}</div></div><div class="card"><h2>🕰️ Past events</h2><div id="pastlist">${pastHtml()}</div></div>`;
 }
 function chatHtml(){
   var c=S.cfg,h=`<div class="card"><h2>${ic("chat")} Chat</h2>`;
@@ -516,7 +516,7 @@ function reminders(){
 }
 function home(){
   var c=S.cfg,t=todayStr(),l7=addDays(7);
-  var up=S.events.filter(e=>e.date>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
+  var up=S.events.filter(e=>(e.end||e.date)>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
   var n=S.notes.length?S.notes[S.notes.length-1]:null;
   var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")),tkm=tk.length>4;tk=tk.slice(0,4);
   var mo=S.exp.filter(x=>xd(x).slice(0,7)==t.slice(0,7)).reduce((s,x)=>s+Number(x.a||0),0);
@@ -580,7 +580,7 @@ async function add(){
     o.a=a;o.date=$("xd").value||todayStr();o.note=$("xn").value.trim();em={y:+o.date.slice(0,4),m:+o.date.slice(5,7)-1};
     var p=pend.exp;if(p){o.rid=uid();o.th=p.th;await run(saveRimg(o.rid,p.img))}
     pend.exp=null;$("amt").value="";$("xn").value="";photoReset("exp")}
-  else if(tab=="events"){o.date=sel;o.time=$("tm").value||"";o.loc=$("loc").value.trim();$("tm").value="";$("loc").value=""}
+  else if(tab=="events"){o.date=sel;var en=$("ev_until").value;if(en&&!evEndOk(sel,en)){msg("The end date must be after the start date, within 2 months 💙");return}if(en)o.end=en;o.time=$("tm").value||"";o.loc=$("loc").value.trim();$("tm").value="";$("loc").value="";$("ev_until").value=""}
   else if(tab=="notes")o.date=new Date().toLocaleDateString();
   else if(tab=="chat")o.by=me;
   else if(tab=="tasks"){o.d=false;o.w=$("who").value;o.due=$("due").value||"";$("due").value="";var rp=$("rep").value;if(rp!="none"){o.rep={t:rp,n:rp=="days"?clamp(parseInt($("repn").value)||2,2,365):0}};$("rep").value="none";repChange()}
@@ -619,11 +619,11 @@ function saveExpenseEdit(id){
 }
 function editEvent(id){
   var x=S.events.find(z=>z.id==id);if(!x)return;
-  showSheet(`<h2>Edit event</h2><label>Event name</label><input id="ev_t" value="${esc(x.t)}"><label>Date</label><input id="ev_date" type="date" value="${esc(x.date||"")}"><div class="row"><div style="flex:1"><label>Time</label><input id="ev_time" type="time" value="${esc(x.time||"")}"></div><div style="flex:1"><label>Place</label><input id="ev_loc" value="${esc(x.loc||"")}"></div></div><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveEventEdit('${id}')">Save changes</button></div>`);
+  showSheet(`<h2>Edit event</h2><label>Event name</label><input id="ev_t" value="${esc(x.t)}"><label>Date</label><input id="ev_date" type="date" value="${esc(x.date||"")}"><label>Until (optional, for several days)</label><input id="ev_end" type="date" value="${esc(x.end||"")}"><div class="row"><div style="flex:1"><label>Time</label><input id="ev_time" type="time" value="${esc(x.time||"")}"></div><div style="flex:1"><label>Place</label><input id="ev_loc" value="${esc(x.loc||"")}"></div></div><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="saveEventEdit('${id}')">Save changes</button></div>`);
 }
 function saveEventEdit(id){
   var t=$("ev_t").value.trim(),date=$("ev_date").value;if(!t||!date){msg("Please enter the event name and date 💙");return}
-  run(db.doc("events/"+id).update({t:t,date:date,time:$("ev_time").value||"",loc:$("ev_loc").value.trim()}));sel=date;closeSheet();
+  var en=$("ev_end").value;if(en&&!evEndOk(date,en)){msg("The end date must be after the start date, within 2 months 💙");return}run(db.doc("events/"+id).update({t:t,date:date,end:en||"",time:$("ev_time").value||"",loc:$("ev_loc").value.trim()}));sel=date;closeSheet();
 }
 
 function tog(k,id){var x=S[k].find(y=>y.id==id);if(!db||!x)return;
@@ -730,7 +730,7 @@ function dataset0(){
    {n:"Groceries",h:["Item","Category","Done"],r:S.groc.map(x=>[x.t,catName(x),x.d?"Yes":"No"])},
    {n:"Shopping",h:["Item","Done"],r:S.shop.map(x=>[x.t,x.d?"Yes":"No"])},
    {n:"Expenses",h:["Date","What for","Amount","Note","Receipt photo"],r:S.exp.slice().sort(byDate).map(x=>[xd(x),x.t,Number(x.a||0),x.note||"",x.rid?"Yes":""])},
-   {n:"Calendar",h:["Date","Time","Event","Place",c.n1,c.n2],r:S.events.slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).map(e=>[e.date,e.time||"",e.t,e.loc||"",ans(e.r1),ans(e.r2)])},
+   {n:"Calendar",h:["Date","Time","Event","Place",c.n1,c.n2],r:S.events.slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).map(e=>[e.date+(e.end&&e.end>e.date?" to "+e.end:""),e.time||"",e.t,e.loc||"",ans(e.r1),ans(e.r2)])},
    {n:"Notes",h:["Date","Note"],r:S.notes.map(x=>[x.date||"",x.t])},
    {n:"Vehicles",h:["Plate","Type","Brand","Model","Year","Road tax expiry","Insurance expiry","Insurer","Notes"],r:S.vehicles.map(v=>[v.plate,v.type=="bike"?"Motorcycle":"Car",v.brand||"",v.model||"",v.year||"",v.rt||"",v.ins||"",v.insurer||"",v.notes||""])},
    {n:"Maintenance",h:["Date","Vehicle","What was done","Amount","Workshop","Receipt photo"],r:S.vmaint.slice().sort(byDate).map(x=>[xd(x),pl(x.vid),x.t,Number(x.a||0),x.shop||"",x.rid?"Yes":""])},
@@ -860,6 +860,11 @@ var SCH={sub:"dash",sid:"",cy:now0.getFullYear(),cm:now0.getMonth(),csel:todaySt
 var SCOL={bg:"#dcebfb",y:"#fff1b0",p:"#cff0e0"},SKP=["sexp","sstock","sbuy","sbook","stime","scont","snote"],SINK="#2b3a4a";
 try{var _sc=JSON.parse(localStorage.getItem("schcol")||"null");if(_sc)["bg","y","p"].forEach(function(k){if(okHex(_sc[k]))SCOL[k]=_sc[k]})}catch(e){}
 var SUBS=[["dash","Dashboard"],["cal","Calendar"],["exp","Expenses"],["stk","Stationery"],["buy","To buy"],["book","Books"],["time","Timetable"],["cont","Contacts"],["note","Notes"],["info","Info"],["set","Settings"]];
+function evCovers(e,ds){return !!e.date&&(e.date==ds||(!!e.end&&e.end>e.date&&ds>e.date&&ds<=e.end))}
+function evEndOk(a,b){return okD(a)&&okD(b)&&b>a&&(new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5<=62}
+function evDays(e){var o=[];if(!okD(e.date))return o;o.push(e.date);if(evEndOk(e.date,e.end)){var d=new Date(e.date+"T00:00:00");for(var n=0;n<62;n++){d.setDate(d.getDate()+1);var z=ymd(d);if(z>e.end)break;o.push(z)}}return o}
+function evWhen(e,del){var sep=(e.time||e.loc)?" · ":"";if(e.end&&e.end>e.date)return sep+(del==1?"until "+fd(e.end):fd(e.date)+" – "+fd(e.end));return del==1?"":sep+fd(e.date)}
+var daysIn=x=>Math.round((new Date(x.b+"T00:00:00")-new Date(x.a+"T00:00:00"))/864e5)+1;
 var sumA=(z,x)=>z+Number(x.a||0);
 var curS=()=>S.schl.find(x=>x.id==SCH.sid);
 var sName=id=>{var s=S.schl.find(x=>x.id==id);return s?s.n:""};
@@ -880,15 +885,16 @@ function verse(){
 var QS=[["Motherhood","You are not behind. You are raising a whole person, one ordinary day at a time."],["Motherhood","Tired hands and a full heart: that is what mothering looks like."],["Motherhood","The small things you do every day become the memories your children keep."],["Motherhood","Gentle, patient, present: you are already enough for them."],["Fatherhood","Showing up, again and again, is how a house becomes a home."],["Fatherhood","A father's calm teaches courage louder than any lecture."],["Fatherhood","Time with your children is the best investment you will ever make."],["Fatherhood","Strong fathers are the ones who listen first."],["Parenthood","Raising children together means sharing the load and doubling the joy."],["Parenthood","Perfect parents do not exist; loving, learning ones do."],["Parenthood","Every question your child asks is a chance to teach with kindness."],["Parenthood","Little footsteps follow where we walk, so walk with care."]];
 var quote=()=>QS[Math.floor(rnd(Math.floor(localMs()/864e5))()*QS.length)];
 /* ---- takwim ---- */
-var PTK=[["School opens","2027-01-04","2027-01-04","i"],["Cuti Penggal 1","2027-03-06","2027-03-14","y"],["Cuti Pertengahan Tahun","2027-05-22","2027-06-06","y"],["Cuti Penggal 2","2027-08-28","2027-09-05","y"],["Last school day","2027-12-03","2027-12-03","i"],["Cuti Akhir Persekolahan","2027-12-04","2027-12-31","y"],["Tahun Baru","2027-01-01","2027-01-01","p"],["Hari Pekerja","2027-05-01","2027-05-01","p"],["Hari Kebangsaan","2027-08-31","2027-08-31","p"],["Hari Malaysia","2027-09-16","2027-09-16","p"],["Hari Krismas","2027-12-25","2027-12-25","p"]];
-async function schPreset(){if(!db||!canWrite)return;for(var r of PTK){await run(db.doc("stak/"+uid()).set({t:r[0],a:r[1],b:r[2],c:r[3],ts:Date.now()}))}msg("Pahang 2027 takwim added 💙 Please check it against the official KPM takwim.")}
+var PTK27=[["School opens","2027-01-04","2027-01-04","i"],["Cuti Penggal 1","2027-03-06","2027-03-14","y"],["Cuti Pertengahan Tahun","2027-05-22","2027-06-06","y"],["Cuti Penggal 2","2027-08-28","2027-09-05","y"],["Last school day","2027-12-03","2027-12-03","i"],["Cuti Akhir Persekolahan","2027-12-04","2027-12-31","y"],["Tahun Baru","2027-01-01","2027-01-01","p"],["Hari Pekerja","2027-05-01","2027-05-01","p"],["Hari Kebangsaan","2027-08-31","2027-08-31","p"],["Hari Malaysia","2027-09-16","2027-09-16","p"],["Hari Krismas","2027-12-25","2027-12-25","p"]];
+var PTK26=[["Persekolahan","2026-01-12","2026-03-20","i"],["Cuti Penggal 1","2026-03-21","2026-03-29","y"],["Persekolahan","2026-03-30","2026-05-22","i"],["Cuti Pertengahan Tahun","2026-05-23","2026-06-07","y"],["Persekolahan","2026-06-08","2026-08-28","i"],["Cuti Penggal 2","2026-08-29","2026-09-06","y"],["Persekolahan","2026-09-07","2026-12-04","i"],["Cuti Akhir Persekolahan","2026-12-05","2026-12-31","y"],["Tahun Baru","2026-01-01","2026-01-01","p"],["Cuti tambahan KPM (Tahun Baru Cina)","2026-02-16","2026-02-16","p"],["Tahun Baru Cina","2026-02-17","2026-02-18","p"],["Cuti tambahan KPM (Tahun Baru Cina)","2026-02-19","2026-02-20","p"],["Cuti tambahan KPM (Hari Raya Aidilfitri)","2026-03-19","2026-03-20","p"],["Hari Raya Aidilfitri","2026-03-21","2026-03-22","p"],["Hari Pekerja","2026-05-01","2026-05-01","p"],["Hari Kebangsaan","2026-08-31","2026-08-31","p"],["Hari Malaysia","2026-09-16","2026-09-16","p"],["Deepavali","2026-11-08","2026-11-08","p"],["Cuti tambahan KPM (Deepavali)","2026-11-10","2026-11-10","p"],["Hari Krismas","2026-12-25","2026-12-25","p"]];
+async function schPreset(y){var L=y==2026?PTK26:PTK27;if(!db||!canWrite)return;for(var r of L){await run(db.doc("stak/"+uid()).set({t:r[0],a:r[1],b:r[2],c:r[3],ts:Date.now()}))}msg("Pahang "+y+" takwim added 💙 Please check it against the official KPM takwim.")}
 function nextHol(){var t=todayStr();return S.stak.filter(x=>x.c=="y"&&okD(x.a)&&okD(x.b)&&x.b>=t).sort((a,b)=>a.a.localeCompare(b.a))[0]||null}
 function holCard(){var h=nextHol(),st=`background:${SCOL.y};color:${SINK}`;
   if(!h)return `<div class="card" style="${st}"><small style="color:inherit">Next school holiday</small><br><b>Not set yet. Add it in Calendar below.</b></div>`;
   var now=h.a<=todayStr(),d=daysLeft(h.a);
   return `<div class="card" style="${st};display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small style="color:inherit;opacity:.8">${now?"School holiday now":"Next school holiday"}</small><br><b>${esc(h.t)} · ${rng(h)}</b></div><b style="white-space:nowrap">${now?"until "+fd(h.b):"in "+d+" day"+(d==1?"":"s")}</b></div>`}
 function cellInfo(ds){var l=S.stak.filter(x=>okD(x.a)&&okD(x.b)&&ds>=x.a&&ds<=x.b);return{y:SCH.fy&&l.some(x=>x.c=="y"),p:SCH.fp&&l.some(x=>x.c=="p"),names:l}}
-function evsOn(ds){return S.events.filter(e=>e.date==ds&&(SCH.fe=="all"||(SCH.fe=="house"?!e.sch:e.sch==SCH.fe)))}
+function evsOn(ds){return S.events.filter(e=>evCovers(e,ds)&&(SCH.fe=="all"||(SCH.fe=="house"?!e.sch:e.sch==SCH.fe)))}
 function schCalGrid(){
   var y=SCH.cy,m=SCH.cm,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=todayStr();
   var h=`<div class="calh"><button class="ghost" onclick="schMv(-1)">‹</button><b>${mname(y,m)}</b><button class="ghost" onclick="schMv(1)">›</button></div><div class="grid">`+["S","M","T","W","T","F","S"].map(d=>`<i class="wd">${d}</i>`).join("");
@@ -903,23 +909,30 @@ function schTf(k){SCH[k]=!SCH[k];schRefresh()}
 function schFe(v){SCH.fe=v;schRefresh()}
 function schFilters(){return `<div class="chips"><button class="${SCH.fy?"":"off"}" onclick="schTf('fy')">Takwim</button><button class="${SCH.fp?"":"off"}" onclick="schTf('fp')">Holidays</button></div><div class="chips"><button class="${SCH.fe=="all"?"":"off"}" onclick="schFe('all')">All events</button>${S.schl.map(s=>`<button class="${SCH.fe==s.id?"":"off"}" onclick="schFe('${s.id}')">${esc(s.n)}</button>`).join("")}<button class="${SCH.fe=="house"?"":"off"}" onclick="schFe('house')">Household</button></div>`}
 var legend=(c,t)=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c}"></i> ${t}</span>`;
+function schTy(y){SCH.ty=y;schRefresh()}
+function takRows(l){var t=todayStr();return l.length?l.map(x=>{var bs=x.c=="y"?`background:${SCOL.y};color:${SINK}`:x.c=="p"?`background:${SCOL.p};color:${SINK}`:"",n=daysIn(x);
+    return `<div class="item ${x.b<t?"past":""}"><span><b>${esc(x.t)}</b><br><span class="badge" style="margin:0 6px 0 0;${bs}">${rng(x)}</span><small>${n} day${n==1?"":"s"}</small></span><button class="editbtn" onclick="schForm('stak','${x.id}')">Edit</button><button class="x" onclick="del('stak','${x.id}')">✕</button></div>`}).join(""):'<div class="empty">None 😺</div>'}
 function takList(){
-  var l=S.stak.slice().sort((a,b)=>(a.a||"").localeCompare(b.a||""));
-  return l.length?l.map(x=>{var bs=x.c=="y"?`background:${SCOL.y};color:${SINK}`:x.c=="p"?`background:${SCOL.p};color:${SINK}`:"";
-    return `<div class="item"><span><b>${esc(x.t)}</b><br><span class="badge" style="margin:0;${bs}">${rng(x)}</span></span><button class="editbtn" onclick="schForm('stak','${x.id}')">Edit</button><button class="x" onclick="del('stak','${x.id}')">✕</button></div>`}).join(""):'<div class="empty">No dates yet 😺</div>'}
+  var all=S.stak.filter(x=>okD(x.a)&&okD(x.b)).sort((a,b)=>a.a.localeCompare(b.a)),ys=[...new Set(all.map(x=>x.a.slice(0,4)))],ty=SCH.ty||String(now0.getFullYear());
+  if(ys.length&&ys.indexOf(ty)<0)ty=ys[ys.length-1];
+  var l=all.filter(x=>x.a.slice(0,4)==ty);
+  return (ys.length>1?`<div class="chips">${ys.map(y=>`<button class="${y==ty?"":"off"}" onclick="schTy('${y}')">${y}</button>`).join("")}</div>`:"")
+   +`<div class="cath">School terms &amp; holidays</div>`+takRows(l.filter(x=>x.c!="p"))+`<div class="cath">Public &amp; festival holidays</div>`+takRows(l.filter(x=>x.c=="p"))}
+function presetBtns(){return [2026,2027].filter(y=>!S.stak.some(x=>(x.a||"").slice(0,4)==String(y))).map(y=>`<button class="out" style="margin-top:10px;width:100%" onclick="schPreset(${y})">Load Pahang ${y} (Kumpulan B)</button>`).join("")}
 function calHtml(){
   var ds=SCH.csel,ev=evsOn(ds),nm=cellInfo(ds).names;
   return `<div class="card"><h2>${ic("events")} School calendar <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${schFilters()}<div style="margin-top:8px">${schCalGrid()}</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px">${legend(SCOL.y,"Takwim")}${legend(SCOL.p,"Public holiday")}${legend("#e24b4a","Event")}</div></div>`
   +holCard()
   +`<div class="card"><h2>${fd(ds)}</h2>${nm.map(x=>`<span class="badge" style="margin:0 6px 6px 0">${esc(x.t)}</span>`).join("")}${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}</div>`
-  +`<div class="card"><h2>📅 Takwim <button class="fab" style="margin-left:auto" onclick="schForm('stak')">+</button></h2><small>Yellow = school terms and holidays. Mint = public holidays. Tap Edit to change any date.</small>${takList()}${S.stak.length?"":'<button class="out" style="margin-top:10px;width:100%" onclick="schPreset()">Load Pahang 2027 (Kumpulan B)</button>'}</div>`}
+  +`<div class="card"><h2>📅 Takwim <button class="fab" style="margin-left:auto" onclick="schForm('stak')">+</button></h2><small>Yellow = school terms and holidays. Mint = public holidays. Tap Edit to change any date.</small>${takList()}${presetBtns()}</div>`}
 function schEvForm(){
   if(!S.schl.length){msg("Add a school first 💙");return}
-  showSheet(`<h2>New school event</h2><label>Event name</label><input id="se_t" maxlength="120"><label>Date</label><input id="se_d" type="date" value="${esc(SCH.csel||todayStr())}"><div class="row"><div style="flex:1"><label>Time</label><input id="se_tm" type="time"></div><div style="flex:1"><label>Place</label><input id="se_l" maxlength="120"></div></div><label>School</label><select id="se_s">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="schEvSave()">Save</button></div>`)}
+  showSheet(`<h2>New school event</h2><label>Event name</label><input id="se_t" maxlength="120"><label>Date</label><input id="se_d" type="date" value="${esc(SCH.csel||todayStr())}"><label>Until (optional, for several days)</label><input id="se_e" type="date"><div class="row"><div style="flex:1"><label>Time</label><input id="se_tm" type="time"></div><div style="flex:1"><label>Place</label><input id="se_l" maxlength="120"></div></div><label>School</label><select id="se_s">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="schEvSave()">Save</button></div>`)}
 function schEvSave(){
   var t=$("se_t").value.trim(),d=$("se_d").value,sid=$("se_s").value;
   if(!db||!canWrite)return;if(!t||!okD(d)||!S.schl.some(x=>x.id==sid)){msg("Please enter the event name and date 💙");return}
-  run(db.doc("events/"+uid()).set({t:t.slice(0,120),date:d,time:$("se_tm").value||"",loc:$("se_l").value.trim().slice(0,120),sch:sid,ts:Date.now()}));SCH.csel=d;closeSheet()}
+  var en=$("se_e").value;if(en&&!evEndOk(d,en)){msg("The end date must be after the start date, within 2 months 💙");return}
+  run(db.doc("events/"+uid()).set({t:t.slice(0,120),date:d,end:en||"",time:$("se_tm").value||"",loc:$("se_l").value.trim().slice(0,120),sch:sid,ts:Date.now()}));SCH.csel=d;closeSheet()}
 /* ---- generic form ---- */
 var FD={
  schl:{h:"school",f:[["n","School name","text","e.g. SK Taman Indah",1],["c","Child's name","text","",0],["cl","Class / year","text","",0],["ad","Address","text","",0],["mp","Google Maps link (optional)","text","https://maps.app.goo.gl/…",0]]},
@@ -1031,7 +1044,7 @@ function schBg(){var b=document.body.style,r=document.documentElement,dk=r.class
 /* ---- dashboard + page ---- */
 function dashHtml(){
   var v=verse(),q=quote(),t=todayStr(),s=curS(),ym=t.slice(0,7);
-  var ev=S.events.filter(e=>e.sch==SCH.sid&&e.date>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
+  var ev=S.events.filter(e=>e.sch==SCH.sid&&(e.end||e.date)>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
   var paid=mine("sexp").filter(x=>x.st=="paid"&&xd(x).slice(0,7)==ym).reduce(sumA,0),top=mine("sexp").filter(x=>x.st=="topay").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")),buy=mine("sbuy").filter(x=>!x.d);
   return `<div class="card" style="text-align:center">${v?`<div style="font-size:15px;line-height:1.7">${esc(v)}</div>`:'<small>Add your Malay verses in Settings. A new one will show here every 3 hours.</small>'}</div>`
   +`<div class="banner" style="text-align:center"><span class="badge" style="margin:0 0 4px">${esc(q[0])}</span><br>${esc(q[1])}</div>`+holCard()
