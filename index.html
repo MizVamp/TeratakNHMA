@@ -647,25 +647,32 @@ function photoPick(w){return `<div style="margin-top:10px"><input type="file" id
 async function pickPhoto(w,inp){var f=inp.files[0];if(!f)return;try{var r=await processImage(f,1000,.72);pend[w]=r;$("pp_"+w).innerHTML=`<div class="item"><img class="thumb" src="${r.th}" alt=""><span><small>Photo ready</small></span><button class="x" type="button" onclick="photoReset('${w}')">Remove</button></div>`}catch(e){msg("Couldn’t read that photo 😿")}}
 function photoReset(w){pend[w]=null;var p=$("pp_"+w);if(p)p.innerHTML="";var f=$("pf_"+w);if(f)f.value="";var q=$("pdf_"+w);if(q)q.value=""}
 function schoolProofPick(){return `<div style="margin-top:10px"><small>You can attach either a photo or a PDF receipt (optional).</small><div class="row"><input type="file" id="pf_sx" accept="image/*" style="display:none" onchange="pickPhoto('sx',this)"><button type="button" class="out" style="flex:1" onclick="$('pf_sx').click()">📷 Upload photo</button><input type="file" id="pdf_sx" accept="application/pdf,.pdf" style="display:none" onchange="pickSchoolPdf(this)"><button type="button" class="out" style="flex:1" onclick="$('pdf_sx').click()">📄 Upload PDF</button></div><div id="pp_sx"></div></div>`}
-function pickSchoolPdf(inp){var f=inp.files[0];if(!f)return;if(f.type!=="application/pdf"&&!/\\.pdf$/i.test(f.name)){msg("Please choose a PDF file 💙");inp.value="";return}if(f.size>5*1024*1024){msg("PDF must be 5 MB or smaller 💙");inp.value="";return}
-  var fr=new FileReader();fr.onload=()=>{pend.sx={pdf:fr.result,name:f.name};var p=$("pp_sx");if(p)p.innerHTML=`<div class="item"><span>📄 <b>${esc(f.name)}</b><br><small>PDF ready · ${(f.size/1024/1024).toFixed(2)} MB</small></span><button class="x" type="button" onclick="photoReset('sx')">Remove</button></div>`};fr.onerror=()=>msg("Couldn’t read that PDF 😿");fr.readAsDataURL(f)
-}
+function pickSchoolPdf(inp){
+  var f=inp.files[0];if(!f)return;
+  if(f.size>3*1024*1024){msg("The PDF must be 3 MB or smaller 💙");inp.value="";return}
+  var fr=new FileReader();
+  fr.onload=()=>{var b64=String(fr.result).split(",")[1]||"";
+    if(b64.indexOf("JVBERi0")!==0){msg("That doesn’t look like a PDF 💙");inp.value="";return}
+    pend.sx={pdf:"data:application/pdf;base64,"+b64,name:String(f.name||"receipt.pdf").slice(0,80)};
+    var p=$("pp_sx");if(p)p.innerHTML=`<div class="item"><span>📄 <b>${esc(f.name)}</b><br><small>PDF ready · ${(f.size/1048576).toFixed(2)} MB</small></span><button class="x" type="button" onclick="photoReset('sx')">Remove</button></div>`};
+  fr.onerror=()=>msg("Couldn’t read that PDF 😿");fr.readAsDataURL(f)}
 function saveRimg(id,img){return api("items",{method:"POST",body:{id:id,kind:"rimg",data:{img:img}}})}
 function saveRpdf(id,pdf,name){return api("items",{method:"POST",body:{id:id,kind:"rimg",data:{pdf:pdf,name:name,mime:"application/pdf"}}})}
 async function viewR(id){
-  if(!id)return;try{
+  if(!isU(id))return;try{
     var data=rc[id];if(!data){var r=await api("items?id=eq."+id+"&select=data");if(!r||!r[0]){msg("That receipt isn’t available 😿");return}data=r[0].data;rc[id]=data}
     var d=document.createElement("div");d.className="ov";
     if(data.pdf){
-      var raw=atob(data.pdf.split(",")[1]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);
-      var url=URL.createObjectURL(new Blob([a],{type:"application/pdf"}));
-      d.style.cssText="flex-direction:column;gap:10px";
-      d.innerHTML=`<div style="width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;color:#fff"><b>${esc(data.name||"Payment receipt.pdf")}</b><button type="button" onclick="this.closest('.ov').remove()">Close ✕</button></div><iframe title="PDF receipt" src="${url}" style="width:100%;max-width:900px;height:85vh;background:#fff;border:0;border-radius:10px"></iframe>`;
+      var m=/^data:application\/pdf;base64,([A-Za-z0-9+\/=]+)$/.exec(String(data.pdf));if(!m){msg("Couldn’t open that PDF 😿");return}
+      var raw=atob(m[1]),a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([a],{type:"application/pdf"})),nm=esc(data.name||"receipt.pdf");
+      d.style.cssText="flex-direction:column;gap:10px;justify-content:flex-start";
+      d.innerHTML=`<div style="width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm}</b><button type="button" onclick="this.closest('.ov').remove()">Close ✕</button></div><div style="display:flex;gap:8px;width:100%;max-width:900px"><a class="lnk" href="${url}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center">Open PDF</a><a class="lnk" href="${url}" download="${nm}" style="flex:1;text-align:center">Download</a></div><iframe title="PDF receipt" src="${url}" style="width:100%;max-width:900px;flex:1;min-height:50vh;background:#fff;border:0;border-radius:10px"></iframe>`;
       d.addEventListener("click",e=>{if(e.target===d)d.remove()});
-      var obs=new MutationObserver(()=>{if(!document.body.contains(d)){URL.revokeObjectURL(url);obs.disconnect()}});obs.observe(document.body,{childList:true});
+      var obs=new MutationObserver(()=>{if(!document.body.contains(d)){setTimeout(()=>URL.revokeObjectURL(url),60000);obs.disconnect()}});obs.observe(document.body,{childList:true})
     }else{
-      d.onclick=()=>d.remove();d.innerHTML=`<img src="${data.img||data}" alt="receipt">`;
-    }
+      var s=typeof data=="string"?data:data.img;if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(s||""))){msg("Couldn’t open that photo 😿");return}
+      d.onclick=()=>d.remove();d.innerHTML=`<img src="${s}" alt="receipt">`}
     document.body.appendChild(d)
   }catch(e){msg("Couldn’t open the receipt 😿")}
 }
@@ -963,6 +970,7 @@ var FD={
 };
 function SXF(s){return[["t","What for","text","e.g. Yuran KAFA",1],["a","Amount","number","0.00",1],s=="paid"?["date","Date paid","date","",1]:["due","Due date (optional)","date","",0]]}
 function schForm(k,id,st){
+  photoReset("sx");photoReset("sn");
   var x=id?S[k].find(z=>z.id==id):null;if(id&&!x)return;
   var s2=k=="sexp"?(x?x.st:st):"",f=k=="sexp"?SXF(s2):FD[k].f,hd=k=="sexp"?"expense":FD[k].h;
   var h=`<h2>${id?"Edit":"Add"} ${hd}</h2>`+f.map(r=>{
@@ -971,7 +979,7 @@ function schForm(k,id,st){
     if(r[2]=="textarea")return lab+`<textarea id="sf_${r[0]}" rows="4" maxlength="2000">${esc(v)}</textarea>`;
     return lab+`<input id="sf_${r[0]}" type="${r[2]}" ${r[2]=="number"?'step="0.01" min="0" inputmode="decimal"':'maxlength="200"'} value="${esc(v)}" placeholder="${esc(r[3])}">`}).join("");
   var w=k=="snote"?"sn":(k=="sexp"&&s2=="paid")?"sx":"";
-  if(w)h+=photoPick(w)+(x&&x.th?'<small>The existing photo is kept unless you add a new one.</small>':"");
+  if(w)h+=(w=="sx"?schoolProofPick():photoPick(w))+(x&&(x.th||x.pt)?'<small>The existing receipt is kept unless you add a new one.</small>':"");
   showSheet(h+`<div class="row" style="margin-top:16px"><button class="out" onclick="${w?`photoReset('${w}');`:""}closeSheet()">Cancel</button><button onclick="schSave('${k}','${id||""}','${st||""}')">Save</button></div>`)}
 async function schSave(k,id,st){
   if(!db||!canWrite)return;var x=id?S[k].find(z=>z.id==id):null,s2=k=="sexp"?(x?x.st:st):"",f=k=="sexp"?SXF(s2):FD[k].f,o={};
@@ -985,7 +993,7 @@ async function schSave(k,id,st){
   var d=Object.assign({},x||{},o);delete d.id;
   if(!x){d.ts=Date.now();if(SKP.indexOf(k)>-1)d.sch=SCH.sid;if(k=="sexp")d.st=st;if(k=="sbook"&&!d.bs)d.bs="have"}
   var w=k=="snote"?"sn":(k=="sexp"&&d.st=="paid")?"sx":"",p=w&&pend[w];
-  if(p){if(x&&x.rid)run(api("items?id=eq."+x.rid,{method:"DELETE"}));d.rid=uid();d.th=p.th;await run(saveRimg(d.rid,p.img))}
+  if(p){if(x&&x.rid)run(api("items?id=eq."+x.rid,{method:"DELETE"}));d.rid=uid();if(p.pdf){d.pt="pdf";delete d.th;await run(saveRpdf(d.rid,p.pdf,p.name))}else{delete d.pt;d.th=p.th;await run(saveRimg(d.rid,p.img))}}
   if(w){pend[w]=null;photoReset(w)}
   closeSheet();run(db.doc(k+"/"+(id||uid())).set(d))}
 /* ---- schools ---- */
@@ -998,7 +1006,7 @@ function infoHtml(){var s=curS(),ml=mapLink(s);
   return `<div class="card"><h2>🏫 ${esc(s.n)}</h2>${s.c?`<p><small>Child</small><br><b>${esc(s.c)}</b>${s.cl?" · "+esc(s.cl):""}</p>`:""}${s.ad?`<p><small>Address</small><br>${esc(s.ad)}</p>`:""}${ml?`<a class="lnk" href="${esc(ml)}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps</a>`:""}<div class="row" style="margin-top:12px"><button class="ghost" onclick="schForm('schl','${s.id}')">Edit</button><button class="ghost" style="color:#c0455a" onclick="schDel('${s.id}')">Delete school</button></div></div>`}
 /* ---- expenses (to pay / paid) ---- */
 function payRows(l,full){var t=todayStr();return l.map(x=>`<div class="item"><input type="checkbox" onchange="this.checked=false;schPaySheet('${x.id}')"><span><b>${esc(x.t)}</b>${full?"":" "+sBadge(x.sch)}<br><small>${x.due?(x.due<t?"Overdue · ":"Due ")+fd(x.due):"No due date"}</small></span><b>${fm(x.a)}</b>${full?`<button class="editbtn" onclick="schForm('sexp','${x.id}')">Edit</button><button class="x" onclick="del('sexp','${x.id}')">✕</button>`:""}</div>`).join("")}
-function schPaySheet(id){var x=S.sexp.find(z=>z.id==id);if(!x)return;
+function schPaySheet(id){var x=S.sexp.find(z=>z.id==id);if(!x)return;photoReset("sx");
   showSheet(`<h2>Mark as paid</h2><p><b>${esc(x.t)}</b> · ${fm(x.a)}</p><label>Date paid</label><input id="sp_d" type="date" value="${todayStr()}">${schoolProofPick()}<div class="row" style="margin-top:16px"><button class="out" onclick="photoReset('sx');closeSheet()">Cancel</button><button onclick="schPay('${id}')">Save as paid</button></div>`)}
 async function schPay(id){var x=S.sexp.find(z=>z.id==id);if(!x||!db||!canWrite)return;var d=$("sp_d").value;if(!okD(d)){msg("Please pick the date 💙");return}
   var u={st:"paid",date:d},p=pend.sx;if(p){u.rid=uid();if(p.pdf){u.pt="pdf";await run(saveRpdf(u.rid,p.pdf,p.name))}else{u.th=p.th;await run(saveRimg(u.rid,p.img))}}
