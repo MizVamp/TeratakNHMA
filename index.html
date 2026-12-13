@@ -77,7 +77,7 @@ nav button.on{background:var(--tile);color:var(--ink)}
 .sticky.a{background:var(--tile);color:var(--deep)}.sticky.b{background:#fff3d6;border-color:#ecd7a0;color:#7a5f2b;cursor:pointer}
 .sticky small{color:inherit;opacity:.7;font-size:10.5px}
 .bis{margin-top:20px;font-family:Amiri,'Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;font-size:27px;line-height:1.9;text-align:center;color:var(--deep);direction:rtl;border:1.5px solid var(--accent);border-radius:30px;padding:6px 10px;background:var(--card);box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6.5px var(--accent2),0 6px 16px rgba(80,120,170,.13)}
-.cattodo{display:flex;gap:10px;align-items:flex-start;margin-top:22px}
+.cattodo{display:flex;gap:10px;align-items:flex-end;margin-top:22px}
 .catbox{position:relative;width:46%;flex:none;filter:drop-shadow(0 8px 6px rgba(60,80,110,.18))}
 .catbox img{display:block;width:100%}.catbox img.bow{position:absolute;left:0;top:0;filter:var(--ribf)}
 .gin{flex:1;padding:8px;border-radius:22px;background:repeating-conic-gradient(var(--accent2) 0% 25%,var(--tile) 0% 50%) 50%/12px 12px;border:1.5px solid var(--accent);box-shadow:0 6px 16px rgba(80,120,170,.15);position:relative;align-self:stretch}
@@ -536,18 +536,11 @@ function reminders(){
   S.vehicles.forEach(v=>[["Road tax",v.rt],["Insurance",v.ins]].forEach(r=>{var d=daysLeft(r[1]);if(d==null)return;if(d<0&&S.cfg.remAfter===false)return;if(d<=win)out.push({v:v,what:r[0],d:d,dt:r[1]})}));
   return out.sort((a,b)=>a.d-b.d);
 }
-function home() function toggleHomeTodo(btn){
-  var box=btn.parentElement;
-  var rows=box.querySelectorAll('.home-todo-extra');
-  var expanded=btn.dataset.expanded==="true";
-  rows.forEach(row=>{    row.style.display=expanded?"none":"flex";
-  }); btn.dataset.expanded=expanded?"false":"true";
-  btn.textContent=expanded?"Show all ("+(rows.length+3)+")":"Show less";
-} {
+function home(){
   var c=S.cfg,t=todayStr(),l7=addDays(7);
   var up=S.events.filter(e=>(e.end||e.date)>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
   var n=S.notes.length?S.notes[S.notes.length-1]:null;
-  var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")),tkm=tk.length>3;
+  var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")),tkm=tk.length>4;tk=tk.slice(0,4);
   var mo=S.exp.filter(x=>xd(x).slice(0,7)==t.slice(0,7)).reduce((s,x)=>s+Number(x.a||0),0);
   var rem=reminders();var n7=homeNext7(t,l7);
   var tile=(k,lab,sub,bar)=>`<div class="tile" onclick="go('${k}')">${ic(k)}<div><b>${lab}</b><small>${sub}</small>${bar!=null?`<div class="bar"><i style="width:${bar}%"></i></div>`:""}</div></div>`;
@@ -558,7 +551,7 @@ function home() function toggleHomeTodo(btn){
   +`<div class="pols">${pols}</div>`
   +`<div class="notes2"><div class="sticky a"><span class="tape"></span>Journey towards<br>Jannah together<small>♥</small></div><div class="sticky b" onclick="go('notes')"><span class="tape"></span>${n?`<small>Latest note</small>${esc(n.t.length>70?n.t.slice(0,68)+"…":n.t)}<small>${esc(n.date)}</small>`:`<small>Latest note</small>No notes yet`}</div></div>`
   +`<div class="bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`
-  +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${tk.length?tk.map((x,i)=>`<div class="item ${i>=3?'home-todo-extra':''}" style="padding:7px 0;${i>=3?'display:none':''}"><input type="checkbox" onchange="tog('tasks','${x.id}')"><span style="font-size:13px">${esc(x.t)}<br><small>${esc(who(x.w))}${x.due?" · "+fd(x.due):""}</small></span></div>`).join("")+(tkm?`<button class="ghost home-todo-toggle" style="margin-top:6px;width:100%" onclick="toggleHomeTodo(this)">Show all (${tk.length})</button>`:""):(schHomeN()?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}${schHomeRows()}</div></div></div>`
+  +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${tk.length?tk.map(x=>`<div class="item" style="padding:7px 0"><input type="checkbox" onchange="tog('tasks','${x.id}')"><span style="font-size:13px">${esc(x.t)}<br><small>${esc(who(x.w))}${x.due?" · "+fd(x.due):""}</small></span></div>`).join("")+(tkm?`<button class="ghost" style="margin-top:6px;width:100%" onclick="go('tasks')">See all</button>`:""):(schHomeN()?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}${schHomeRows()}</div></div></div>`
   +`<div class="gin full">${bowSvg}<div class="in"><div id="cal">${calGrid(true)}</div></div></div>`
   +`<div class="card home-next7"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:5px 8px;display:flex;align-items:center" onclick="cfSheet()" aria-label="Filter"><svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7.2 8.1v5.1l-3.6 1.8v-6.9L3 5z"/><path d="M7 8h10" stroke-width="1.5"/></svg></button></h2>${n7.h}</div>`
   +`<div class="tiles">${tile("groc","Groceries",cnt(S.groc)+" done",pct(S.groc))}${tile("shop","Shopping",cnt(S.shop)+" done",pct(S.shop))}${tile("exp","Spending ("+new Date().toLocaleDateString(undefined,{month:"short"})+")",fm(mo+schPaid(t.slice(0,7)))+schSplit(t.slice(0,7)),null)}${tile("tasks","Tasks",cnt(S.tasks)+" done",pct(S.tasks))}${schoolTiles()}</div></div>`;
