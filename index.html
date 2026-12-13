@@ -178,6 +178,16 @@ nav button.on{background:none}
 .bell .bi{width:28px;height:28px;display:block;margin:auto}
 @media (min-width:900px){nav button.tb .ic{width:38px;height:38px}nav button.tb.on{background:var(--tile)}}
 </style>
+
+<style id="teratak-school-refinements">
+.school-head{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%;gap:12px}
+.school-head h2{flex:1;min-width:0}
+.school-head .school-add-btn{margin-left:auto!important;flex:0 0 auto}
+.school-menu-arrow{display:none!important}
+.school-menu-wrap select.school-menu{background-image:none!important}
+.school-dash .school-feed .item .editbtn{margin-left:4px;flex:0 0 auto}
+.filter-icon{width:17px;height:17px;display:block}
+</style>
 </head>
 <body>
 <main><div id="topbar"></div><div id="banner"></div><div id="app"></div></main>
@@ -542,7 +552,7 @@ function home(){
   +`<div class="bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`
   +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${tk.length?tk.map(x=>`<div class="item" style="padding:7px 0"><input type="checkbox" onchange="tog('tasks','${x.id}')"><span style="font-size:13px">${esc(x.t)}<br><small>${esc(who(x.w))}${x.due?" · "+fd(x.due):""}</small></span></div>`).join("")+(tkm?`<button class="ghost" style="margin-top:6px;width:100%" onclick="go('tasks')">See all</button>`:""):(schHomeN()?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}${schHomeRows()}</div></div></div>`
   +`<div class="gin full">${bowSvg}<div class="in"><div id="cal">${calGrid(true)}</div></div></div>`
-  +`<div class="card"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:5px 8px;display:flex;align-items:center" onclick="cfSheet()" aria-label="Filter"><svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></button></h2>${n7.h}</div>`
+  +`<div class="card"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:5px 8px;display:flex;align-items:center" onclick="cfSheet()" aria-label="Filter"><svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7.2 8.1v5.1l-3.6 1.8v-6.9L3 5z"/><path d="M7 8h10" stroke-width="1.5"/></svg></button></h2>${n7.h}</div>`
   +`<div class="tiles">${tile("groc","Groceries",cnt(S.groc)+" done",pct(S.groc))}${tile("shop","Shopping",cnt(S.shop)+" done",pct(S.shop))}${tile("exp","Spending ("+new Date().toLocaleDateString(undefined,{month:"short"})+")",fm(mo+schPaid(t.slice(0,7)))+schSplit(t.slice(0,7)),null)}${tile("tasks","Tasks",cnt(S.tasks)+" done",pct(S.tasks))}${schoolTiles()}</div></div>`;
 }
 var pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
@@ -1044,7 +1054,7 @@ function schDel(id){if(!confirmDel("Delete this school and everything saved unde
 function infoHtml(){var s=curS(),ml=mapLink(s);
   return `<div class="card"><h2>🏫 ${esc(s.n)}</h2>${s.c?`<p><small>Child</small><br><b>${esc(s.c)}</b>${s.cl?" · "+esc(s.cl):""}</p>`:""}${s.ad?`<p><small>Address</small><br>${esc(s.ad)}</p>`:""}${ml?`<a class="lnk" href="${esc(ml)}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps</a>`:""}<div class="row" style="margin-top:12px"><button class="ghost" onclick="schForm('schl','${s.id}')"><span aria-hidden="true">›</span></button><button class="ghost" style="color:#c0455a" onclick="schDel('${s.id}')">Delete school</button></div></div>`}
 /* ---- expenses (to pay / paid) ---- */
-function payRows(l,full){var t=todayStr();return l.map(x=>`<div class="item"><input type="checkbox" onchange="this.checked=false;schPaySheet('${x.id}')"><span><b>${esc(x.t)}</b>${full?"":" "+sBadge(x.sch)}<br><small>${x.due?(x.due<t?"Overdue · ":"Due ")+fd(x.due):"No due date"}</small></span><b>${fm(x.a)}</b>${full?`<button class="editbtn" aria-label="Edit" title="Edit" onclick="schForm('sexp','${x.id}')"><span aria-hidden="true">›</span></button><button class="x" onclick="del('sexp','${x.id}')">✕</button>`:""}</div>`).join("")}
+function payRows(l,full){var t=todayStr();return l.map(x=>`<div class="item"><input type="checkbox" onchange="this.checked=false;schPaySheet('${x.id}')"><span><b>${esc(x.t)}</b>${full?"":" "+sBadge(x.sch)}<br><small>${x.due?(x.due<t?"Overdue · ":"Due ")+fd(x.due):"No due date"}</small></span><b>${fm(x.a)}</b>${full?`<button class="editbtn" aria-label="Edit" title="Edit" onclick="schForm('sexp','${x.id}')"><span aria-hidden="true">›</span></button><button class="x" onclick="del('sexp','${x.id}')">✕</button>`:`<button class="editbtn" aria-label="Edit" title="Edit" onclick="schForm('sexp','${x.id}')"><span aria-hidden="true">›</span></button>`}</div>`).join("")}
 function schPaySheet(id){var x=S.sexp.find(z=>z.id==id);if(!x)return;photoReset("sx");
   showSheet(`<h2>Mark as paid</h2><p><b>${esc(x.t)}</b> · ${fm(x.a)}</p><label>Date paid</label><input id="sp_d" type="date" value="${todayStr()}">${schoolProofPick()}<div class="row" style="margin-top:16px"><button class="out" onclick="photoReset('sx');closeSheet()">Cancel</button><button onclick="schPay('${id}')">Save as paid</button></div>`)}
 async function schPay(id){var x=S.sexp.find(z=>z.id==id);if(!x||!db||!canWrite)return;var d=$("sp_d").value;if(!okD(d)){msg("Please pick the date 💙");return}
@@ -1152,9 +1162,9 @@ function dashHtml(){
   +`<div class="card school-dash"><h2>🧾 To pay</h2>${top.length?`<div class="school-feed">${payRows(top,false)}</div>`:'<div class="empty">Nothing waiting 😺</div>'}<h2 style="margin-top:14px">🛒 To buy</h2>${buy.length?`<div class="school-feed">${buyRows(buy)}</div>`:'<div class="empty">Nothing to buy 😺</div>'}</div></div>`}
 function schHtml(){
   var s=curS();if(!s&&S.schl.length){SCH.sid=S.schl[0].id;s=S.schl[0]}
-  var h=`<div class="card"><div class="school-head"><h2 style="margin:0">${ic("school")} School</h2><button class="fab" aria-label="Add school" onclick="schForm('schl')">+</button></div>${S.schl.length>1?`<div class="school-menu-wrap"><label class="school-menu-label" for="schoolPick">Child / school</label><select id="schoolPick" class="school-menu" onchange="schPick(this.value)">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select><span class="school-menu-arrow">⌄</span></div>`:S.schl.length?`<div class="badge" style="margin-top:8px">${esc(S.schl[0].n)}</div>`:""}`;
+  var h=`<div class="card"><div class="school-head"><h2 style="margin:0">${ic("school")} School</h2><button class="fab school-add-btn" aria-label="Add school" title="Add school" onclick="schForm('schl')">+</button></div>${S.schl.length>1?`<div class="school-menu-wrap"><label class="school-menu-label" for="schoolPick">Child / school</label><select id="schoolPick" class="school-menu" onchange="schPick(this.value)">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div>`:S.schl.length?`<div class="badge" style="margin-top:8px">${esc(S.schl[0].n)}</div>`:""}`;
   if(!s)return h+`<p>Add your children’s schools to begin.</p><div class="row"><button onclick="schQuick('Primary school')">+ Primary school</button><button onclick="schQuick('KAFA')">+ KAFA</button></div></div>`;
-  h+=`<div class="school-menu-wrap"><label class="school-menu-label" for="schoolSection">School section</label><select id="schoolSection" class="school-menu" onchange="schSub(this.value)">`+SUBS.map(x=>`<option value="${x[0]}" ${x[0]==SCH.sub?"selected":""}>${x[1]}</option>`).join("")+`</select><span class="school-menu-arrow">⌄</span></div></div>`;
+  h+=`<div class="school-menu-wrap"><label class="school-menu-label" for="schoolSection">School section</label><select id="schoolSection" class="school-menu" onchange="schSub(this.value)">`+SUBS.map(x=>`<option value="${x[0]}" ${x[0]==SCH.sub?"selected":""}>${x[1]}</option>`).join("")+`</select></div></div>`;
   var m={dash:dashHtml,cal:calHtml,exp:expHtml,stk:stkHtml,buy:buyHtml,book:bookHtml,time:timeHtml,cont:contHtml,note:noteHtml,info:infoHtml,set:setHtml}[SCH.sub]||dashHtml;
   return h+m()}
 function schRefresh(){
