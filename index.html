@@ -412,15 +412,16 @@ function pick(ds){sel=ds;$("cal").innerHTML=calGrid();$("seld").textContent=fd(s
 function homePick(ds){sel=ds;go("events")}
 function setR(id,p,v){if(!db||!canWrite)return;if(me!=p){msg("Only "+esc(who(p))+" can change this answer 💙");return}run(db.doc("events/"+id).update({["r"+p]:v}))}
 /* ---------- expenses ---------- */
-function allMonths(){var g={};S.exp.forEach(x=>{var k=xd(x).slice(0,7);g[k]=(g[k]||0)+Number(x.a||0)});var ks=Object.keys(g).sort().reverse();
-  if(!ks.length)return '<div class="empty">Nothing yet 😺</div>';
-  var all=ks.reduce((z,k)=>z+g[k],0);
-  return ks.map(k=>`<div class="item" style="cursor:pointer" onclick="xgo('${k}')"><span>${mname(+k.slice(0,4),+k.slice(5,7)-1)}</span><b>${fm(g[k])}</b></div>`).join("")+`<div class="total">All months: <b>${fm(all)}</b></div>`}
+function allMonths(){
+  var ym=em.y+"-"+pad(em.m+1),l=S.exp.filter(x=>xd(x).slice(0,7)==ym).sort((a,b)=>xd(b).localeCompare(xd(a))||(b.ts||0)-(a.ts||0)),tt=l.reduce((z,x)=>z+Number(x.a||0),0);
+  return `<div class="calh"><button class="ghost" onclick="xmv(-1)">‹</button><b>${mname(em.y,em.m)}</b><button class="ghost" onclick="xmv(1)">›</button></div>`+(l.length?l.map(x=>`<div class="item"><span><b>${esc(x.t)}</b><br><small>${fd(xd(x))}${x.note?" · "+esc(x.note):""}</small></span><b>${fm(x.a)}</b>${thumbB(x)}</div>`).join(""):'<div class="empty">No expenses this month 😺</div>')+`<div class="total">Monthly total: <b>${fm(tt)}</b></div>`;
+}
 function xrender(){if($("list"))$("list").innerHTML=listHtml("exp");if($("allm"))$("allm").innerHTML=allMonths()}
 function xmv(n){em.m+=n;if(em.m<0){em.m=11;em.y--}if(em.m>11){em.m=0;em.y++}xrender()}
 function xgo(k){em={y:+k.slice(0,4),m:+k.slice(5,7)-1};xrender();window.scrollTo(0,0)}
 var thumbB=x=>x.th?`<img class="thumb" src="${x.th}" alt="receipt" onclick="viewR('${x.rid}')">`:"";
 /* ---------- lists ---------- */
+var showPrevTasks=false,showGHist=false;
 function listHtml(k){
   var a=S[k];if(!a.length&&k!="events"&&k!="exp")return '<div class="empty">Nothing here yet 😺</div>';
   if(k=="events"){var l=a.filter(e=>evCovers(e,sel)&&evVis(e)).sort((x,y)=>(x.time||"").localeCompare(y.time||""));return l.length?l.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}
@@ -431,14 +432,17 @@ function listHtml(k){
   if(k=="groc"){return CATS.map(c=>{var g=a.filter(x=>(x.cat||classify(x.t))==c.id);g=g.filter(x=>!x.d).concat(g.filter(x=>x.d));if(!g.length)return "";
     return `<div class="cath">${c.n}</div>`+g.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('groc','${x.id}')"><span>${esc(x.t)}</span><select class="mini" onchange="setCat('${x.id}',this.value)">${CATS.map(z=>`<option value="${z.id}" ${z.id==c.id?'selected':''}>${z.n}</option>`).join("")}</select><button class="x" onclick="del('groc','${x.id}')">✕</button></div>`).join("")}).join("")}
   var open=k=="tasks"?a.slice().sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")):a;open=open.filter(x=>!x.d).concat(open.filter(x=>x.d));
-  return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<br><span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span>${k=="tasks"?`<button class="editbtn" onclick="editTask('${x.id}')">Edit</button>`:""}<button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`).join("");
+  var row=x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="tog('${k}','${x.id}')"><span>${esc(x.t)}${k=="tasks"?'<br><span class="badge">'+esc(who(x.w))+'</span>'+dueB(x)+repB(x):''}</span>${k=="tasks"?`<button class="editbtn" onclick="editTask('${x.id}')">Edit</button>`:""}<button class="x" onclick="del('${k}','${x.id}')">✕</button></div>`;
+  if(k=="tasks"){var active=open.filter(x=>!x.d),done=open.filter(x=>x.d);return active.map(row).join("")+(done.length?`<button class="ghost" style="margin-top:12px;width:100%" onclick="showPrevTasks=!showPrevTasks;render()">${showPrevTasks?"Hide":"Show"} previous tasks (${done.length})</button>${showPrevTasks?`<div class="task-history">${done.map(row).join("")}</div>`:""}`:"")}
+  if(k=="shop")return open.map(x=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} onchange="this.checked=false;shopBuySheet('${x.id}')"><span>${esc(x.t)}${x.d?`<br><small>${x.buyDate?fd(x.buyDate):"Purchased"} · ${x.buyAmount!=null?fm(x.buyAmount):""}</small>`:""}</span>${x.d?`<button class="editbtn" onclick="shopBuySheet('${x.id}')">Details</button>`:""}${x.rid?(x.pt=="pdf"?`<button class="ghost" onclick="viewR('${x.rid}')">📄 PDF</button>`:`<button class="ghost" onclick="viewR('${x.rid}')">📷 Proof</button>`):""}<button class="x" onclick="del('shop','${x.id}')">✕</button></div>`).join("");
+  return open.map(row).join("");
 }
 /* grocery history ("buy again") */
 function ghistHtml(){
-  var have=S.groc.map(x=>x.t.toLowerCase()),l=S.ghist.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(h=>!have.includes(h.t.toLowerCase())).slice(0,12);
+  var have=S.groc.map(x=>x.t.toLowerCase()),all=S.ghist.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(h=>!have.includes(h.t.toLowerCase())),l=showGHist?all:all.slice(0,10);
   var done=S.groc.filter(x=>x.d).length;
   return `<div class="row" style="align-items:center;justify-content:space-between"><small>${done?done+" ticked":"Nothing ticked yet"}</small><button class="ghost" onclick="clearTicked()" ${done?"":"disabled style=\"opacity:.5\""}>Clear ticked</button></div>`+
-   `<p style="margin:12px 0 0"><small><b>Buy again</b> · tap to add back</small></p>`+(l.length?`<div class="chips">${l.map(h=>`<button class="ghost" onclick="buyAgain('${h.id}')">+ ${esc(h.t)}</button>`).join("")}</div>`:'<small>Items you clear will show up here.</small>');
+   `<p style="margin:12px 0 0"><small><b>Buy again</b> · tap to add back</small></p>`+(l.length?`<div class="${showGHist?"family-feed":""}"><div class="chips">${l.map(h=>`<button class="ghost" onclick="buyAgain('${h.id}')">+ ${esc(h.t)}</button>`).join("")}</div></div>`:'<small>Items you clear will show up here.</small>')+(all.length>10?`<button class="ghost" style="margin-top:8px;width:100%" onclick="showGHist=!showGHist;render()">${showGHist?"Show latest 10":"History · "+(all.length-10)+" older items"}</button>`:"");
 }
 async function logHist(x){
   var ex=S.ghist.find(h=>h.t.toLowerCase()==x.t.toLowerCase());
@@ -549,7 +553,7 @@ function home(){
   +`<div class="bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`
   +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${tk.length?tk.map(x=>`<div class="item" style="padding:7px 0"><input type="checkbox" onchange="tog('tasks','${x.id}')"><span style="font-size:13px">${esc(x.t)}<br><small>${esc(who(x.w))}${x.due?" · "+fd(x.due):""}</small></span></div>`).join("")+(tkm?`<button class="ghost" style="margin-top:6px;width:100%" onclick="go('tasks')">See all</button>`:""):(schHomeN()?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}${schHomeRows()}</div></div></div>`
   +`<div class="gin full">${bowSvg}<div class="in"><div id="cal">${calGrid(true)}</div></div></div>`
-  +`<div class="card"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:4px 10px" onclick="cfSheet()" aria-label="Filter">Filter</button></h2>${n7.h}</div>`
+  +`<div class="card"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:5px 8px;display:flex;align-items:center" onclick="cfSheet()" aria-label="Filter"><svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></button></h2>${n7.h}</div>`
   +`<div class="tiles">${tile("groc","Groceries",cnt(S.groc)+" done",pct(S.groc))}${tile("shop","Shopping",cnt(S.shop)+" done",pct(S.shop))}${tile("exp","Spending ("+new Date().toLocaleDateString(undefined,{month:"short"})+")",fm(mo+schPaid(t.slice(0,7)))+schSplit(t.slice(0,7)),null)}${tile("tasks","Tasks",cnt(S.tasks)+" done",pct(S.tasks))}${schoolTiles()}</div></div>`;
 }
 var pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
@@ -591,7 +595,7 @@ function markSeen(){var m=seen;S.chat.forEach(x=>{if(x.ts>m)m=x.ts});if(m!=seen)
 function badge(){var n=S.chat.filter(x=>x.by!=me&&x.ts>seen).length,e=$("cb"),e2=$("cb2");[e,e2].forEach(z=>{if(z){z.textContent=n>9?"9+":n;z.style.display=n?"inline-block":"none"}});document.title=(n?"("+n+") ":"")+"Teratak NHMA"}
 function pingNtfy(){var t=(S.cfg.ntfy||"").trim();if(!t)return;try{fetch("https://ntfy.sh/"+encodeURIComponent(t),{method:"POST",body:"💬 New message from "+who(me)+" in "+S.cfg.title}).catch(()=>{})}catch(e){}}
 /* ---------- actions ---------- */
-var pend={exp:null,vm:null};
+var pend={exp:null,vm:null,shop:null};
 async function add(){
   if(!db||!canWrite)return;var i=$("inp"),v=i.value.trim();if(!v)return;var o={t:v,ts:Date.now()};
   if(tab=="exp"){var a=parseFloat($("amt").value);if(isNaN(a)){msg("Please type the amount 💙");return}
@@ -644,6 +648,18 @@ function saveEventEdit(id){
   var en=$("ev_end").value;if(en&&!evEndOk(date,en)){msg("The end date must be after the start date, within 2 months 💙");return}run(db.doc("events/"+id).update({t:t,date:date,end:en||"",time:$("ev_time").value||"",loc:$("ev_loc").value.trim()}));sel=date;closeSheet();
 }
 
+function shopBuySheet(id){
+  var x=S.shop.find(z=>z.id==id);if(!x)return;photoReset("shop");
+  showSheet(`<h2>${x.d?"Edit purchase":"Mark as purchased"}</h2><p><b>${esc(x.t)}</b></p><label>Date purchased</label><input id="sh_d" type="date" value="${esc(x.buyDate||todayStr())}"><label>Amount paid (RM)</label><input id="sh_a" type="number" min="0" step="0.01" inputmode="decimal" value="${x.buyAmount==null?"":esc(x.buyAmount)}" placeholder="e.g. 25.90">${proofPick("shop","Payment proof (JPG or PDF, optional)")}<div class="row" style="margin-top:16px"><button class="out" onclick="photoReset('shop');closeSheet()">Cancel</button><button onclick="shopBuySave('${id}')">Save &amp; add to Expenses</button></div>`);
+}
+async function shopBuySave(id){
+  var x=S.shop.find(z=>z.id==id),d=$("sh_d").value,a=parseFloat($("sh_a").value);if(!x||!okD(d)||!isFinite(a)||a<0){msg("Please enter a valid date and amount 💙");return}
+  var p=pend.shop||{},rid=p?(uid()):(x.rid||""),eid=x.expenseId||uid(),ex={t:x.t,a:a,date:d,note:"Shopping list purchase",ts:Date.now()};
+  if(p){ex.rid=rid;if(p.pdf){ex.pt="pdf";await run(saveRpdf(rid,p.pdf,p.name))}else{ex.th=p.th;await run(saveRimg(rid,p.img))}}
+  if(x.expenseId)run(db.doc("exp/"+eid).update(ex));else run(db.doc("exp/"+eid).set(ex));
+  run(db.doc("shop/"+id).update({d:true,buyDate:d,buyAmount:a,rid:rid,pt:p&&p.pdf?"pdf":(x.pt||""),expenseId:eid}));
+  pend.shop=null;photoReset("shop");closeSheet();em={y:+d.slice(0,4),m:+d.slice(5,7)-1};msg("Purchase added to Expenses 💙");
+}
 function tog(k,id){var x=S[k].find(y=>y.id==id);if(!db||!x)return;
   if(k=="tasks"&&!x.d&&x.rep&&x.rep.t&&x.rep.t!="none"&&!x.spawned){
     var nx={t:x.t,w:x.w,d:false,due:nextDue(x),rep:x.rep,ts:Date.now()};
@@ -978,7 +994,7 @@ function calHtml(){
   return `<div class="card"><h2>${ic("events")} School calendar <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${schFilters()}<div style="margin-top:8px">${schCalGrid()}</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px">${legend(SCOL.y,"Takwim")}${legend(SCOL.p,"Public holiday")}${legend("#e24b4a","Event")}</div></div>`
   +holCard()
   +`<div class="card"><h2>${fd(ds)}</h2>${nm.map(x=>`<span class="badge" style="margin:0 6px 6px 0">${esc(x.t)}</span>`).join("")}${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">No events this day 😺</div>'}</div>`
-  +`<div class="card"><h2>📅 Takwim <button class="fab" style="margin-left:auto" onclick="schForm('stak')">+</button></h2><small>Yellow = school terms and holidays. Mint = public holidays. Tap Edit to change any date.</small>${takList()}${presetBtns()}</div>`}
+  +`<div class="card"><h2>${ic("events")} Takwim <button class="fab" style="margin-left:auto" onclick="schForm('stak')">+</button></h2><small>Yellow = school terms and holidays. Mint = public holidays. Tap Edit to change any date.</small>${takList()}${presetBtns()}</div>`}
 function schEvForm(){
   if(!S.schl.length){msg("Add a school first 💙");return}
   showSheet(`<h2>New school event</h2><label>Event name</label><input id="se_t" maxlength="120"><label>Date</label><input id="se_d" type="date" value="${esc(SCH.csel||todayStr())}"><label>Until (optional, for several days)</label><input id="se_e" type="date"><div class="row"><div style="flex:1"><label>Time</label><input id="se_tm" type="time"></div><div style="flex:1"><label>Place</label><input id="se_l" maxlength="120"></div></div><label>School</label><select id="se_s">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="schEvSave()">Save</button></div>`)}
@@ -1136,16 +1152,16 @@ function dashHtml(){
   var v=verse(),q=quote(),t=todayStr(),s=curS(),ym=t.slice(0,7);
   var ev=S.events.filter(e=>e.sch==SCH.sid&&(e.end||e.date)>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
   var paid=mine("sexp").filter(x=>x.st=="paid"&&xd(x).slice(0,7)==ym).reduce(sumA,0),top=mine("sexp").filter(x=>x.st=="topay").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")),buy=mine("sbuy").filter(x=>!x.d);
-  return verseCard(v)
+  return `<div class="school-dash">`+verseCard(v)
   +`<div class="banner" style="text-align:center"><span class="badge" style="margin:0 0 4px">${esc(q[0])}</span><br>${esc(q[1])}</div>`+holCard()+todayTT()
-  +`<div class="card"><h2>📌 School events <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">Nothing coming up 😺</div>'}</div>`
-  +`<div class="card"><small>${esc(s.n)} · spending this month</small><div style="font-size:24px;font-weight:500">${fm(paid)}</div><small>Waiting to pay: ${fm(top.reduce(sumA,0))}</small></div>`
-  +`<div class="card"><h2>🧾 To pay</h2>${top.length?payRows(top.slice(0,5),false):'<div class="empty">Nothing waiting 😺</div>'}<h2 style="margin-top:14px">🛒 To buy</h2>${buy.length?buyRows(buy.slice(0,5)):'<div class="empty">Nothing to buy 😺</div>'}</div>`}
+  +`<div class="card school-events"><h2>📌 School events <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">Nothing coming up 😺</div>'}</div>`
+  +`<div class="card"><small>${esc(s.n)} · spending this month</small><div style="font-size:19px;font-weight:500;color:var(--ink)">${fm(paid)}</div><small>Waiting to pay: ${fm(top.reduce(sumA,0))}</small></div>`
+  +`<div class="card school-dash"><h2>🧾 To pay</h2>${top.length?`<div class="school-feed">${payRows(top,false)}</div>`:'<div class="empty">Nothing waiting 😺</div>'}<h2 style="margin-top:14px">🛒 To buy</h2>${buy.length?`<div class="school-feed">${buyRows(buy)}</div>`:'<div class="empty">Nothing to buy 😺</div>'}</div></div>`}
 function schHtml(){
   var s=curS();if(!s&&S.schl.length){SCH.sid=S.schl[0].id;s=S.schl[0]}
-  var h=`<div class="card"><h2>${ic("school")} School</h2><div class="chips" style="margin-top:0">${S.schl.map(x=>`<button class="${x.id==SCH.sid?"":"off"}" onclick="schPick('${x.id}')">${esc(x.n)}</button>`).join("")}<button class="ghost" onclick="schForm('schl')">+ School</button></div>`;
+  var h=`<div class="card"><div class="school-head"><h2 style="margin:0">${ic("school")} School</h2><button class="fab" aria-label="Add school" onclick="schForm('schl')">+</button></div><div class="chips" style="margin-top:8px">${S.schl.map(x=>`<button class="${x.id==SCH.sid?"":"off"}" onclick="schPick('${x.id}')">${esc(x.n)}</button>`).join("")}</div>`;
   if(!s)return h+`<p>Add your children’s schools to begin.</p><div class="row"><button onclick="schQuick('Primary school')">+ Primary school</button><button onclick="schQuick('KAFA')">+ KAFA</button></div></div>`;
-  h+=`<div class="chips">`+SUBS.map(x=>`<button class="${x[0]==SCH.sub?"":"off"}" onclick="schSub('${x[0]}')">${x[1]}</button>`).join("")+`</div></div>`;
+  h+=`<div class="chips school-tabs">`+SUBS.map(x=>`<button class="${x[0]==SCH.sub?"":"off"}" onclick="schSub('${x[0]}')">${x[1]}</button>`).join("")+`</div></div>`;
   var m={dash:dashHtml,cal:calHtml,exp:expHtml,stk:stkHtml,buy:buyHtml,book:bookHtml,time:timeHtml,cont:contHtml,note:noteHtml,info:infoHtml,set:setHtml}[SCH.sub]||dashHtml;
   return h+m()}
 function schRefresh(){
@@ -1239,10 +1255,10 @@ function bellUpdate(){var el=$("topbar");if(!el)return;if(!started||!db||!me){el
   el.innerHTML=`<button class="bell" onclick="bellOpen()" aria-label="Notifications"><img class="bi" src="${BELLIMG}" alt="">${n?`<span class="bb">${n>9?"9+":n}</span>`:""}</button>`}
 var remChip=x=>`<span class="chip ${x.d<0?"r":x.d<=7?"o":"g"}">${x.d<0?"Overdue":x.d<=7?"Soon":x.d>=99?"Open":"Upcoming"}</span>`;
 function bellBody(){
-  var rs=remItems().slice(0,6),fl=S.alog.slice(-12).reverse(),fu=famUnread();
+  var rs=remItems().slice(0,6),fl=S.alog.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)),fu=famUnread();
   return `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Notification centre</h2><button class="x" onclick="closeSheet()">✕</button></div><div class="chips"><button class="${V2.nt=="rem"?"":"off"}" onclick="bellTab('rem')">Reminders ${remItems().length}</button><button class="${V2.nt=="fam"?"":"off"}" onclick="bellTab('fam')">Family updates${fu?" "+fu:""}</button></div>`
   +(V2.nt=="rem"?(rs.length?rs.map(x=>`<div class="item" style="cursor:pointer" onclick="closeSheet();${x.g||"go('rem')"}"><span style="font-size:20px;flex:none">${x.ic}</span><span><b>${esc(x.t)}</b><br><small>${esc(x.sub)}</small></span>${remChip(x)}</div>`).join(""):'<div class="empty">No reminders due 😺</div>')
-   :(fl.length?fl.map(x=>`<div class="item"><span><b>${esc(x.w==me?"You":who(x.w))}</b> ${esc(x.v)} ${esc(x.k)}${x.t?" · "+esc(x.t):""}<br><small>${agoT(x.ts)}</small></span></div>`).join(""):'<div class="empty">Nothing yet 😺</div>'))
+   :(fl.length?`<div class="family-feed">${fl.map(x=>`<div class="item"><span><b>${esc(x.w==me?"You":who(x.w))}</b> ${esc(x.v)} ${esc(x.k)}${x.t?" · "+esc(x.t):""}<br><small>${agoT(x.ts)}</small></span></div>`).join("")}</div>`:'<div class="empty">Nothing yet 😺</div>'))
   +`<div style="display:flex;justify-content:space-around;margin-top:12px"><button class="ghost" onclick="closeSheet();go('rem')">All reminders</button><button class="ghost" onclick="logSheet()">Activity log</button><button class="ghost" onclick="closeSheet();go('fam')">Settings</button></div>`}
 function bellOpen(){showSheet(bellBody());if(V2.nt=="fam"){famSeen();bellUpdate()}}
 function bellTab(t){V2.nt=t;if(t=="fam"){famSeen();bellUpdate()}showSheet(bellBody())}
@@ -1371,7 +1387,7 @@ function v2Refresh(){var y=window.scrollY,keep={};Array.prototype.forEach.call(d
 function verseCard(v){
   if(!v)return `<div class="card" style="text-align:center;border:1.5px dashed var(--accent)"><small>Ayat Al-Quran akan muncul di sini. Tambah ayat di Settings (bertukar setiap 3 jam).</small></div>`;
   var m=/^(.*?)\s*\((\d{1,3}:\d{1,3}(?:[-–]\d{1,3})?)\)\s*$/.exec(v),tx=(m?m[1]:v).replace(/^["“”']+|["“”']+$/g,""),rf=m?m[2]:"";
-  return `<div style="background:#fff7dc;border:3px solid #d8b24c;border-radius:14px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:#1f2f57;color:#fff;text-align:center;font-size:12px;letter-spacing:1.5px;padding:5px 8px;font-weight:600">AYAT HARI INI</div><div style="padding:14px 16px 12px;text-align:center;color:#2b2a22"><div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px;line-height:1.5">“${esc(tx)}”</div>${rf?`<div style="color:#3a6ea5;font-size:12px;font-weight:600;margin-top:8px">Al-Quran ${esc(rf)} · terjemahan</div>`:""}</div></div>`}
+  return `<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:var(--accent2);color:var(--deep);text-align:center;font-size:11px;letter-spacing:1.2px;padding:6px 8px;font-weight:600">AYAT HARI INI</div><div style="padding:12px 15px;text-align:center;color:var(--ink)"><div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:16px;line-height:1.5">“${esc(tx)}”</div>${rf?`<div style="color:var(--soft);font-size:11px;font-weight:500;margin-top:8px">Al-Quran ${esc(rf)} · terjemahan</div>`:""}</div></div>`}
 
 /* ===================== V3 (added): timetable download as photo, PDF, Excel ===================== */
 var TT={d:"p1",c:true,t:true,cu:false},FONT="'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif";
