@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob: data:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob: data:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh https://api.alquran.cloud; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teratak NHMA</title>
 <meta name="theme-color" content="#bfe1fb">
@@ -48,7 +48,7 @@ input[type=color]{height:44px;padding:4px}
 nav{position:fixed;left:0;top:0;bottom:0;width:min(84vw,330px);max-width:330px;background:var(--card);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:18px 12px calc(24px + env(safe-area-inset-bottom,0px));border-radius:0 24px 24px 0;border:1.5px solid var(--accent2);box-shadow:8px 0 30px rgba(40,70,110,.18);z-index:10002;transform:translateX(-110%);transition:transform .22s ease;margin:0}nav.open{transform:translateX(0)}
 #navShade{position:fixed;inset:0;background:rgba(15,30,48,.42);z-index:10001;display:none}#navShade.show{display:block}
 nav .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:500;font-size:17px;color:var(--ink)}nav .brand img{width:42px;height:42px;border-radius:12px}
-nav button.tb{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;padding:9px 12px;border-radius:16px;min-width:0;width:100%;margin-bottom:3px;color:var(--ink);font-weight:400;flex:none}nav button.tb .ic{width:32px;height:32px;margin:0;flex:none}nav button.tb.on{background:var(--tile);color:var(--ink)}nav button.tb .bd{position:static;margin-left:auto}nav .who{display:block;margin-top:auto;font-size:12px;color:var(--soft);padding:10px 12px;background:var(--tile);border-radius:14px}nav .mb{display:none!important}nav .tb.sx{display:flex!important}
+nav button.tb{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;padding:9px 12px;border-radius:16px;min-width:0;width:100%;margin-bottom:3px;color:var(--ink);font-weight:400;flex:none}nav button.tb .ic{width:32px;height:32px;margin:0;flex:none}nav button.tb.on{background:var(--tile);color:var(--ink)}nav button.tb .bd{position:static;margin-left:auto}nav .who{display:block;margin-top:0;font-size:12px;color:var(--soft);padding:10px 12px;background:var(--tile);border-radius:14px}.nav-footer{margin-top:auto;display:flex;flex-direction:column;gap:18px;padding:0 4px 4px}.nav-logout{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--accent2);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500}.nav-logout span{font-size:19px;line-height:1}nav .mb{display:none!important}nav .tb.sx{display:flex!important}
 nav button{flex:0 0 auto;min-width:62px;background:none;color:var(--soft);font-size:10.5px;padding:5px 4px;border-radius:18px;position:relative}
 nav button .ic{width:30px;height:30px;display:block;margin:0 auto 2px;vertical-align:baseline}
 nav button.on{background:var(--tile);color:var(--ink)}
@@ -77,8 +77,8 @@ nav button.on{background:var(--tile);color:var(--ink)}
 .sticky.a{background:var(--tile);color:var(--deep)}.sticky.b{background:#fff3d6;border-color:#ecd7a0;color:#7a5f2b;cursor:pointer}
 .sticky small{color:inherit;opacity:.7;font-size:10.5px}
 .bis{margin-top:20px;font-family:Amiri,'Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;font-size:27px;line-height:1.9;text-align:center;color:var(--deep);direction:rtl;border:1.5px solid var(--accent);border-radius:30px;padding:6px 10px;background:var(--card);box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6.5px var(--accent2),0 6px 16px rgba(80,120,170,.13)}
-.cattodo{display:flex;gap:10px;align-items:flex-end;margin-top:22px}
-.catbox{position:relative;width:46%;flex:none;filter:drop-shadow(0 8px 6px rgba(60,80,110,.18))}
+.cattodo{display:flex;gap:10px;align-items:flex-start;margin-top:22px}.page-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:12px 16px;border-radius:24px;border:1.5px solid var(--accent2);background:var(--card);box-shadow:0 6px 16px rgba(80,120,170,.13)}.page-head h2{margin:0!important;font-size:20px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.25}.page-head small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}#app>.card:first-child>h2,#app>.card:first-child .school-head h2{font-size:20px;color:var(--ink)!important;font-weight:600;line-height:1.25}#app>.card:first-child>h2{margin-bottom:12px}
+.catbox{position:relative;width:46%;flex:none;align-self:flex-start;filter:drop-shadow(0 8px 6px rgba(60,80,110,.18));animation:catIdle 3.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes catIdle{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-3px) scale(1.012)}70%{transform:translateY(-1px) scale(1)}}.today-verse-text{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.today-verse-ref{color:var(--soft);font-size:10.5px;font-weight:500;margin-top:8px;letter-spacing:.3px}
 .catbox img{display:block;width:100%}.catbox img.bow{position:absolute;left:0;top:0;filter:var(--ribf)}
 .gin{flex:1;padding:8px;border-radius:22px;background:repeating-conic-gradient(var(--accent2) 0% 25%,var(--tile) 0% 50%) 50%/12px 12px;border:1.5px solid var(--accent);box-shadow:0 6px 16px rgba(80,120,170,.15);position:relative;align-self:stretch}
 .gin .in{background:var(--card);border-radius:16px;padding:10px 12px;height:100%}
@@ -129,7 +129,7 @@ nav .brand,nav .who{display:flex}
 .mgrid .ic{width:42px;height:42px;display:block;margin:0 auto 4px}
 @media (min-width:900px){
  main{max-width:1100px;padding:24px 28px 60px}
- main.hw{max-width:1900px}
+ main.hw{max-width:1800px;width:calc(100% - 32px)}
  .hcols{column-count:2;column-gap:24px}
  .hcols>*{break-inside:avoid}
  #vbody{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
@@ -165,9 +165,9 @@ a.lnk{display:inline-block;text-decoration:none;background:var(--card);color:var
 .bell .bb{position:absolute;top:-5px;right:-5px;background:#e24b4a;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:600;line-height:1.3}
 @media (min-width:900px){
  main{max-width:1100px}
- main.hw{max-width:1900px}
- .hcols{column-count:auto;column-width:340px;column-gap:22px}
- main.wd{max-width:1500px}
+ main.hw{max-width:1320px;width:100%;margin-left:auto;margin-right:auto}
+ .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-count:initial;column-width:auto;column-gap:22px;align-items:start;max-width:1240px;margin:0 auto;gap:0 22px}.hcols>*{min-width:0}
+ main.wd{max-width:1600px;width:calc(100% - 32px)}
  main.wd #app{column-width:430px;column-gap:22px}
  main.wd #app>*{break-inside:avoid}
 }
@@ -178,6 +178,8 @@ nav button.on{background:none}
 .mgrid .ic{width:56px;height:56px}
 .bell .bi{width:28px;height:28px;display:block;margin:auto}
 @media (min-width:900px){nav button.tb .ic{width:38px;height:38px}nav button.tb.on{background:var(--tile)}}
+
+.ev-item{align-items:flex-start;gap:8px}.ev-main{flex:1;min-width:0;text-align:left}.ev-title{display:block;font-size:16px;line-height:1.35;font-weight:600;color:var(--ink);margin-bottom:3px}.ev-meta{display:block;font-size:11.5px;line-height:1.45;margin-bottom:7px;color:var(--soft)}.ev-response-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}.ev-person{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.ev-person small{font-size:11px;color:var(--soft)}.ev-person .badge{margin:0;max-width:100%;white-space:normal}.ev-person select.rs{max-width:100%;width:100%;font-size:11px;padding:4px 5px}.school-dash-title{display:flex;align-items:center;justify-content:flex-start!important;gap:8px;background:var(--tile);color:var(--ink)!important;border-radius:13px;padding:9px 12px;margin:0 0 10px!important;font-size:15px!important;font-weight:600!important;text-align:left}.school-dash-title .fab{margin-left:auto!important;flex:none}.school-dash-title{font-size:18px!important}.school-events .ev-title{font-size:16px!important;font-family:inherit;font-weight:600;color:var(--ink)}.school-events .ev-meta{font-size:11.5px!important;line-height:1.45;color:var(--soft)}.school-feed .item>span{font-size:16px;color:var(--ink);font-weight:600;font-family:inherit}.school-feed .item>span b{font-size:16px;color:var(--ink);font-weight:600}.school-feed .item>span small{font-size:11.5px;color:var(--soft);font-weight:400}.school-events .item,.school-feed .item{justify-content:flex-start;text-align:left}.school-events .empty,.school-feed .empty{text-align:left;padding:8px 2px}
 </style>
 
 <style id="teratak-school-refinements">
@@ -325,7 +327,7 @@ async function start(){
   started=true;COLS.forEach(sub);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)S.cfg=Object.assign(S.cfg,s.data());resolveMe();if(tab!="fam")render()});
   setInterval(()=>{if(!document.hidden)fetchAll().catch(()=>{})},5000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchAll().catch(()=>{})});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){fetchAll().catch(()=>{});loadQuranVerse()}});setInterval(()=>loadQuranVerse(),60000);loadQuranVerse();
 }
 function myId(){try{var p=sess.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(p)).sub}catch(e){return null}}
 async function claim(v){var id=myId();if(!id||!db)return;me=v;S.cfg["u"+v]=id;try{localStorage.setItem("cozyme",v)}catch(e){}var o={};o["u"+v]=id;
@@ -393,9 +395,8 @@ function nextDue(x){var r=x.rep,t=todayStr(),b=x.due||t,d=new Date(b+"T00:00"),n
   return ymd(d)}
 var RS={go:"🎉 Jom pergi",maybe:"🤔 Tak pasti",solo:"🚶 Pergi sendiri"};
 /* ---------- events ---------- */
-function evItem(e,del){
-  var ans=["1","2"].map(p=>`<div style="margin-top:6px"><small>${esc(who(p))}:</small> ${me==p&&del!=2?`<select class="rs" onchange="setR('${e.id}','${p}',this.value)"><option value="">⏳ Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e["r"+p]==k?'selected':''}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e["r"+p]]||"⏳ Belum jawab"}</span>`}</div>`).join("");
-  return `<div class="item ${del==2?'past':''}"><span><b>${esc(e.t)}</b>${e.sch&&sName(e.sch)?' <span class="badge">'+esc(sName(e.sch))+'</span>':''}<br><small>${e.time?esc(e.time)+' · ':''}${e.loc?'📍 '+esc(e.loc):''}${evWhen(e,del)}</small>${ans}</span>${del!=2?`<button class="editbtn" aria-label="Edit" title="Edit" onclick="editEvent('${e.id}')"><span aria-hidden="true">›</span></button>`:''}${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:''}</div>`}
+function evResponse(e,del){return `<div class="ev-response-row"><div class="ev-person"><small>${esc(who("1"))}</small>${me=="1"&&del!=2?`<select class="rs" onchange="setR('${e.id}','1',this.value)"><option value="">Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e.r1==k?"selected":""}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e.r1]||"Belum jawab"}</span>`}</div><div class="ev-person"><small>${esc(who("2"))}</small>${me=="2"&&del!=2?`<select class="rs" onchange="setR('${e.id}','2',this.value)"><option value="">Belum jawab</option>${Object.keys(RS).map(k=>`<option value="${k}" ${e.r2==k?"selected":""}>${RS[k]}</option>`).join("")}</select>`:`<span class="badge">${RS[e.r2]||"Belum jawab"}</span>`}</div></div>`}
+function evItem(e,del){return `<div class="item ev-item ${del==2?"past":""}"><div class="ev-main"><b class="ev-title">${esc(e.t)}</b>${e.sch&&sName(e.sch)?` <span class="badge">${esc(sName(e.sch))}</span>`:""}<small class="ev-meta">${e.time?esc(e.time)+" · ":""}${e.loc?"📍 "+esc(e.loc):""}${evWhen(e,del)}</small>${evResponse(e,del)}</div>${del!=2?`<button class="editbtn" aria-label="Edit" title="Edit" onclick="editEvent('${e.id}')"><span aria-hidden="true">›</span></button>`:""}${del?`<button class="x" onclick="del('events','${e.id}')">✕</button>`:""}</div>`}
 function pastHtml(){var t=todayStr(),a=S.events.filter(e=>e.date&&(e.end||e.date)<t).sort((x,y)=>(y.date+(y.time||"")).localeCompare(x.date+(x.time||""))).slice(0,50);return a.length?a.map(e=>evItem(e,2)).join(""):'<div class="empty">No past events yet 😺</div>'}
 function calGrid0(home){
   var y=cm.y,m=cm.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=todayStr(),by={};
@@ -489,7 +490,7 @@ function vehListHtml(){
     `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><small>Vehicle spending · ${new Date().toLocaleDateString(undefined,{month:"long",year:"numeric"})}</small><br><small style="font-size:10.5px">all vehicles, not in Spending tab</small></div><b style="font-size:19px;color:var(--deep)">${fm(vsum(S.vmaint.filter(x=>xd(x).slice(0,7)==todayStr().slice(0,7))))}</b></div>`;
 }
 function vehHtml(){
-  if(!vsel)return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0;display:flex;align-items:center;gap:8px;font-size:20px">${ic("veh")} Vehicles</h2><button class="fab" onclick="vForm()">+</button></div><div id="vbody">${vehListHtml()}</div>`;
+  if(!vsel)return `<div class="page-head"><h2>${ic("veh")} Vehicles</h2><button class="fab" onclick="vForm()">+</button></div><div id="vbody">${vehListHtml()}</div>`;
   var v=S.vehicles.find(x=>x.id==vsel);if(!v){vsel=null;return vehHtml()}
   return `<div style="margin-top:8px"><button class="ghost" onclick="vBack()">‹ All vehicles</button></div><div class="card" id="vhead">${vheadHtml(v)}</div>${vdocCard(v.id)}
   <div class="card"><h2>Add maintenance</h2><div class="row"><input id="vd" type="date" value="${todayStr()}"><input id="va" type="number" step="0.01" inputmode="decimal" placeholder="Amount"></div><input id="vt" placeholder="What was done (e.g. Engine oil service)" style="margin-top:8px"><input id="vs" placeholder="Workshop (optional)" style="margin-top:8px">${photoPick("vm")}<button style="margin-top:10px;width:100%" onclick="vAdd()">Add</button></div>
@@ -536,11 +537,13 @@ function reminders(){
   S.vehicles.forEach(v=>[["Road tax",v.rt],["Insurance",v.ins]].forEach(r=>{var d=daysLeft(r[1]);if(d==null)return;if(d<0&&S.cfg.remAfter===false)return;if(d<=win)out.push({v:v,what:r[0],d:d,dt:r[1]})}));
   return out.sort((a,b)=>a.d-b.d);
 }
+var HOME_TODO_OPEN=false;
+function toggleHomeTodo(){HOME_TODO_OPEN=!HOME_TODO_OPEN;if(tab==='home')$('app').innerHTML=home()}
+function homeTodoRows(){var a=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9')).map(x=>'<div class="item" style="padding:7px 0"><input type="checkbox" onchange="tog(\'tasks\',\''+x.id+'\')"><span style="font-size:13px">'+esc(x.t)+'<br><small>'+esc(who(x.w))+(x.due?' · '+fd(x.due):'')+'</small></span></div>');var b=schHomeItems().map(x=>'<div class="item" style="padding:7px 0"><input type="checkbox" onchange="'+x.f+'"><span style="font-size:13px">'+esc(x.t)+'<br><small>'+esc(x.sub)+'</small></span></div>');var all=a.concat(b),shown=HOME_TODO_OPEN?all:all.slice(0,3);return shown.join('')+(all.length>3?'<button class="ghost" style="margin-top:6px;width:100%" onclick="toggleHomeTodo()">'+(HOME_TODO_OPEN?'See Less ↑':'See All ↓')+'</button>':'')+(all.length?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}
 function home(){
   var c=S.cfg,t=todayStr(),l7=addDays(7);
   var up=S.events.filter(e=>(e.end||e.date)>=t&&e.date<=l7).sort((x,y)=>(x.date+(x.time||"")).localeCompare(y.date+(y.time||"")));
   var n=S.notes.length?S.notes[S.notes.length-1]:null;
-  var tk=S.tasks.filter(x=>!x.d).sort((p,q)=>(p.due||"9").localeCompare(q.due||"9")),tkm=tk.length>4;tk=tk.slice(0,4);
   var mo=S.exp.filter(x=>xd(x).slice(0,7)==t.slice(0,7)).reduce((s,x)=>s+Number(x.a||0),0);
   var rem=reminders();var n7=homeNext7(t,l7);
   var tile=(k,lab,sub,bar)=>`<div class="tile" onclick="go('${k}')">${ic(k)}<div><b>${lab}</b><small>${sub}</small>${bar!=null?`<div class="bar"><i style="width:${bar}%"></i></div>`:""}</div></div>`;
@@ -551,7 +554,7 @@ function home(){
   +`<div class="pols">${pols}</div>`
   +`<div class="notes2"><div class="sticky a"><span class="tape"></span>Journey towards<br>Jannah together<small>♥</small></div><div class="sticky b" onclick="go('notes')"><span class="tape"></span>${n?`<small>Latest note</small>${esc(n.t.length>70?n.t.slice(0,68)+"…":n.t)}<small>${esc(n.date)}</small>`:`<small>Latest note</small>No notes yet`}</div></div>`
   +`<div class="bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`
-  +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${tk.length?tk.map(x=>`<div class="item" style="padding:7px 0"><input type="checkbox" onchange="tog('tasks','${x.id}')"><span style="font-size:13px">${esc(x.t)}<br><small>${esc(who(x.w))}${x.due?" · "+fd(x.due):""}</small></span></div>`).join("")+(tkm?`<button class="ghost" style="margin-top:6px;width:100%" onclick="go('tasks')">See all</button>`:""):(schHomeN()?'':'<div class="empty" style="padding:8px">All done 🎉</div>')}${schHomeRows()}</div></div></div>`
+  +`<div class="cattodo"><div class="catbox"><img src="${A.cat_body}" alt=""><img class="bow" src="${A.cat_bow}" alt=""></div><div class="gin"><div class="in"><h3>To do</h3>${homeTodoRows()}</div></div></div>`
   +`<div class="gin full">${bowSvg}<div class="in"><div id="cal">${calGrid(true)}</div></div></div>`
   +`<div class="card home-next7"><span class="tape"></span><h2>${ic("events")} Next 7 days <span class="badge" style="margin-left:auto">${n7.c}</span><button class="ghost" style="margin-left:6px;padding:5px 8px;display:flex;align-items:center" onclick="cfSheet()" aria-label="Filter"><svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18l-7.2 8.1v5.1l-3.6 1.8v-6.9L3 5z"/><path d="M7 8h10" stroke-width="1.5"/></svg></button></h2>${n7.h}</div>`
   +`<div class="tiles">${tile("groc","Groceries",cnt(S.groc)+" done",pct(S.groc))}${tile("shop","Shopping",cnt(S.shop)+" done",pct(S.shop))}${tile("exp","Spending ("+new Date().toLocaleDateString(undefined,{month:"short"})+")",fm(mo+schPaid(t.slice(0,7)))+schSplit(t.slice(0,7)),null)}${tile("tasks","Tasks",cnt(S.tasks)+" done",pct(S.tasks))}${schoolTiles()}</div></div>`;
@@ -563,7 +566,7 @@ var cnt=a=>a.filter(x=>x.d).length+"/"+a.length;
 var P4=["home","tasks","events","groc"];
 function buildNav(){
   var n=$("nav");
-  if(!n.querySelector(".tb")){n.innerHTML=`<div class="brand"><img src="${BRAND}" alt=""><span>Teratak NHMA</span></div>`+TABS.map(t=>`<button class="tb ${P4.includes(t[0])?"p4":"sx"}" data-t="${t[0]}" onclick="go('${t[0]}');closeNav()">${ic(t[0])}<span>${t[1]}</span>${t[0]=="chat"?'<i id="cb" class="bd"></i>':''}</button>`).join("")+`<button class="mb" data-t="more" onclick="moreSheet()"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="var(--accent2)"/><circle cx="9" cy="15" r="2.2" fill="var(--deep)"/><circle cx="15" cy="15" r="2.2" fill="var(--deep)"/><circle cx="21" cy="15" r="2.2" fill="var(--deep)"/></svg><span>More</span><i id="cb2" class="bd"></i></button><div class="who"></div>`}
+  if(!n.querySelector(".tb")){n.innerHTML=`<div class="brand"><img src="${BRAND}" alt=""><span>Teratak NHMA</span></div>`+TABS.map(t=>`<button class="tb ${P4.includes(t[0])?"p4":"sx"}" data-t="${t[0]}" onclick="go('${t[0]}');closeNav()">${ic(t[0])}<span>${t[1]}</span>${t[0]=="chat"?'<i id="cb" class="bd"></i>':''}</button>`).join("")+`<button class="mb" data-t="more" onclick="moreSheet()"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="var(--accent2)"/><circle cx="9" cy="15" r="2.2" fill="var(--deep)"/><circle cx="15" cy="15" r="2.2" fill="var(--deep)"/><circle cx="21" cy="15" r="2.2" fill="var(--deep)"/></svg><span>More</span><i id="cb2" class="bd"></i></button><div class="nav-footer"><div class="who"></div><button class="nav-logout" onclick="logout()"><span aria-hidden="true">↪</span> Log out</button></div>`}
   Array.prototype.forEach.call(n.querySelectorAll(".tb"),b=>{var k=b.getAttribute("data-t"),on=k==tab,im=b.querySelector("img.ic");b.classList.toggle("on",on);if(im){var u=on&&AF[k]?AF[k]:ICONS[k];if(im.getAttribute("src")!==u)im.setAttribute("src",u)}});
   var mb=n.querySelector(".mb");if(mb)mb.classList.toggle("on",!P4.includes(tab));
   var w=n.querySelector(".who");if(w)w.textContent=me?"Signed in as "+who(me):"";
@@ -941,11 +944,11 @@ function mapLink(s){var u=(s.mp||"").trim();try{var x=new URL(u);if(x.protocol==
 function thumbS(x){if(!isU(x.rid))return "";if(x.pt=="pdf")return `<button type="button" class="ghost" style="padding:5px 8px;font-size:11px;flex:none" onclick="viewR('${x.rid}')">📄 PDF</button>`;return x.th&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.th)?`<img class="thumb" src="${x.th}" alt="photo" onclick="viewR('${x.rid}')">`:""}
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var localMs=()=>Date.now()-new Date().getTimezoneOffset()*60000;
-function verse(){
-  var L=((S.sset[0]||{}).verses||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length)return "";
-  var slot=Math.floor(localMs()/10800000),n=L.length,o=L.map((_,i)=>i),r=rnd(Math.floor(slot/n)+12345);
-  for(var i=n-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}
-  return L[o[slot%n]]}
+var QV=null,QV_SLOT=-1;
+function verse(){if(QV&&QV_SLOT===Math.floor(localMs()/10800000))return QV;try{var q=JSON.parse(localStorage.getItem("teratakQuranVerse")||"null");if(q&&q.slot===Math.floor(localMs()/10800000)){QV=q;QV_SLOT=q.slot;return q}}catch(e){}return null}
+async function loadQuranVerse(force){var slot=Math.floor(localMs()/10800000);if(!force&&verse())return;var best=null;for(var i=0;i<24;i++){try{var no=1+Math.floor(Math.random()*6236),res=await fetch("https://api.alquran.cloud/v1/ayah/"+no+"/ms.basmeih",{cache:"no-store"}),j=await res.json(),d=j&&j.data;if(!res.ok||!d||!d.text||!d.surah)continue;var item={slot:slot,text:String(d.text).trim(),surah:String(d.surah.englishName||"Surah"),surahNo:d.surah.number,ayah:d.numberInSurah};if(!best||item.text.length<best.text.length)best=item;if(item.text.length<=250)break}catch(e){}}
+if(best){QV=best;QV_SLOT=slot;try{localStorage.setItem("teratakQuranVerse",JSON.stringify(best))}catch(e){}if(tab==="school"&&SCH.sub==="dash")render()}else if(!verse()&&tab==="school"&&SCH.sub==="dash")render()}
+
 var QS=[["Motherhood","You are not behind. You are raising a whole person, one ordinary day at a time."],["Motherhood","Tired hands and a full heart: that is what mothering looks like."],["Motherhood","The small things you do every day become the memories your children keep."],["Motherhood","Gentle, patient, present: you are already enough for them."],["Fatherhood","Showing up, again and again, is how a house becomes a home."],["Fatherhood","A father's calm teaches courage louder than any lecture."],["Fatherhood","Time with your children is the best investment you will ever make."],["Fatherhood","Strong fathers are the ones who listen first."],["Parenthood","Raising children together means sharing the load and doubling the joy."],["Parenthood","Perfect parents do not exist; loving, learning ones do."],["Parenthood","Every question your child asks is a chance to teach with kindness."],["Parenthood","Little footsteps follow where we walk, so walk with care."]];
 var quote=()=>QS[Math.floor(rnd(Math.floor(localMs()/864e5))()*QS.length)];
 /* ---- takwim ---- */
@@ -1110,11 +1113,11 @@ function schTv(v){SCH.tv=v;schRefresh()}
 function weekView(l){var ds=[1,2,3,4,5,6,7].filter(i=>l.some(x=>x.dy==i));
   return `<div style="display:grid;grid-template-columns:repeat(${ds.length},minmax(0,1fr));gap:4px;margin-top:10px">`+ds.map(i=>`<div><div style="text-align:center;font-weight:500;font-size:12px">${TDAY[i]}</div>`+l.filter(x=>x.dy==i).sort(byTm).map(x=>`<div onclick="timeForm('${x.id}')" style="background:${subCol(x.t)};color:${SINK};border-radius:8px;padding:4px 2px;margin-top:4px;font-size:11px;text-align:center;word-break:break-word"><b style="font-size:12px">${esc(x.t)}</b><br>${esc(x.tm||"")}${x.te?"<br>"+esc(x.te):""}</div>`).join("")+`</div>`).join("")+`</div>`}
 function timeHtml(){var l=mine("stime"),v=SCH.tv||"day";
-  var h=`<div class="card"><h2>🕒 Timetable <button class="ghost" style="margin-left:auto" onclick="ttImportForm()">Import</button><button class="ghost" onclick="ttSheet()">⬇ Download</button><button class="fab" onclick="timeForm()">+</button></h2><div class="chips" style="margin-top:0"><button class="${v=="day"?"":"off"}" onclick="schTv('day')">By day</button><button class="${v=="week"?"":"off"}" onclick="schTv('week')">Week</button></div>`;
-  if(!l.length)return h+'<div class="empty">No timetable yet 😺</div></div>';
-  if(v=="week")return h+weekView(l)+`<small>Tap a block to edit it.</small></div>`;
+  var h=`<div class="card"><h2>🕒 Timetable <button class="fab" style="margin-left:auto" onclick="timeForm()">+</button></h2><div class="chips" style="margin-top:0;align-items:center"><button class="${v=="day"?"":"off"}" onclick="schTv('day')">By day</button><button class="${v=="week"?"":"off"}" onclick="schTv('week')">Week</button><button class="ghost" onclick="ttImportForm()">Import</button></div>`;
+  if(!l.length)return h+'<div class="empty">No timetable yet 😺</div><div style="text-align:center;margin-top:10px"><button class="ghost" onclick="ttSheet()">⬇ Download</button></div></div>';
+  if(v=="week")return h+weekView(l)+`<small>Tap a block to edit it.</small><div style="text-align:center;margin-top:12px"><button class="ghost" onclick="ttSheet()">⬇ Download</button></div></div>`;
   for(var i=1;i<=7;i++){var r=l.filter(x=>x.dy==i).sort(byTm);if(r.length)h+=`<div class="cath">${TDAYL[i]}</div>`+r.map(ttBlock).join("")}
-  return h+`<small>Timetable changed? Tap Edit on the slot.</small></div>`}
+  return h+`<small>Timetable changed? Tap Edit on the slot.</small><div style="text-align:center;margin-top:12px"><button class="ghost" onclick="ttSheet()">⬇ Download</button></div></div>`}
 function tfPal(c){return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><button type="button" class="ghost" style="${c?"":"outline:2px solid var(--deep);"}" onclick="tfCol('')">Auto</button>`+PAL.map(q=>`<button type="button" aria-label="colour" onclick="tfCol('${q}')" style="width:34px;height:34px;padding:0;border-radius:50%;background:${q};border:1.5px solid var(--accent2);${q==c?"outline:2px solid var(--deep);":""}"></button>`).join("")+`<input type="color" value="${c||"#d0ecfb"}" style="width:44px;height:34px;padding:0" onchange="tfCol(this.value)"></div>`}
 function tfCol(c){if(c&&!okHex(c))return;$("tf_c").value=c;$("tf_pal").innerHTML=tfPal(c)}
 function tfSub(){var m=(S.sset[0]||{}).subcol||{},k=skey($("tf_t").value);if(okHex(m[k]))tfCol(m[k])}
@@ -1146,7 +1149,7 @@ function noteHtml(){var l=mine("snote").slice().reverse();
 /* ---- settings ---- */
 function setHtml(){var v=(S.sset[0]||{}).verses||"",n=v.split("\n").filter(z=>z.trim()).length;
   return `<div class="card"><h2>🎨 School colours (this phone only)</h2>`+[["bg","Background"],["y","Takwim (school holiday)"],["p","Public holiday"]].map(r=>`<div class="row" style="align-items:center"><span style="flex:1">${r[1]}</span><input type="color" value="${SCOL[r[0]]}" oninput="schCol('${r[0]}',this.value,1)" onchange="schCol('${r[0]}',this.value,0)" style="width:90px"></div>`).join("")+`<div class="row"><button class="ghost" onclick="schColReset()">Reset</button></div></div>`
-  +`<div class="card"><h2>📖 Verses (Bahasa Melayu)</h2><small>One verse per line, with (surah:verse) at the end. A new one shows every 3 hours. ${n} saved.</small><textarea id="sverses" rows="8" maxlength="20000" placeholder="Terjemahan ayat… (30:21)" style="margin-top:8px">${esc(v)}</textarea><button style="margin-top:8px" onclick="schSaveVerses()">Save verses</button></div>`}
+  +`<div class="card"><h2>📖 Today Verse</h2><small>Terjemahan Bahasa Melayu (Basmeih). A short verse is selected from the complete 6,236-verse Quran and refreshed automatically every 3 hours.</small></div>`}
 function schCol(k,v,live){if(!okHex(v))return;SCOL[k]=v;try{localStorage.setItem("schcol",JSON.stringify(SCOL))}catch(e){}schBg();if(!live)schRefresh()}
 function schColReset(){SCOL={bg:"#dcebfb",y:"#fff1b0",p:"#cff0e0"};try{localStorage.removeItem("schcol")}catch(e){}schBg();schRefresh()}
 function schSaveVerses(){if(!db||!canWrite)return;var x=S.sset[0],d=Object.assign({},x||{},{verses:$("sverses").value.slice(0,20000)});delete d.id;if(!d.ts)d.ts=Date.now();run(db.doc("sset/"+(x?x.id:uid())).set(d));msg("Verses saved 💙")}
@@ -1159,9 +1162,9 @@ function dashHtml(){
   var paid=mine("sexp").filter(x=>x.st=="paid"&&xd(x).slice(0,7)==ym).reduce(sumA,0),top=mine("sexp").filter(x=>x.st=="topay").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")),buy=mine("sbuy").filter(x=>!x.d);
   return `<div class="school-dash">`+verseCard(v)
   +`<div class="banner" style="text-align:center"><span class="badge" style="margin:0 0 4px">${esc(q[0])}</span><br>${esc(q[1])}</div>`+holCard()+todayTT()
-  +`<div class="card school-events"><h2>📌 School events <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">Nothing coming up 😺</div>'}</div>`
+  +`<div class="card school-events"><h2 class="school-dash-title">📌 School events <button class="fab" style="margin-left:auto" onclick="schEvForm()">+</button></h2>${ev.length?ev.map(e=>evItem(e,1)).join(""):'<div class="empty">Nothing coming up 😺</div>'}</div>`
   +`<div class="card"><small>${esc(s.n)} · spending this month</small><div style="font-size:19px;font-weight:500;color:var(--ink)">${fm(paid)}</div><small>Waiting to pay: ${fm(top.reduce(sumA,0))}</small></div>`
-  +`<div class="card school-dash"><h2>🧾 To pay</h2>${top.length?`<div class="school-feed">${payRows(top,false)}</div>`:'<div class="empty">Nothing waiting 😺</div>'}<h2 style="margin-top:14px">🛒 To buy</h2>${buy.length?`<div class="school-feed">${buyRows(buy)}</div>`:'<div class="empty">Nothing to buy 😺</div>'}</div></div>`}
+  +`<div class="card school-dash"><h2 class="school-dash-title">🧾 To pay</h2>${top.length?`<div class="school-feed">${payRows(top,false)}</div>`:'<div class="empty">Nothing waiting 😺</div>'}<h2 class="school-dash-title" style="margin-top:14px">🛒 To buy</h2>${buy.length?`<div class="school-feed">${buyRows(buy)}</div>`:'<div class="empty">Nothing to buy 😺</div>'}</div></div>`}
 function schHtml(){
   var s=curS();if(!s&&S.schl.length){SCH.sid=S.schl[0].id;s=S.schl[0]}
   var h=`<div class="card"><div class="school-head"><h2 style="margin:0">${ic("school")} School</h2><button class="fab school-add-btn" aria-label="Add school" title="Add school" onclick="schForm('schl')">+</button></div>${S.schl.length>1?`<div class="school-menu-wrap"><label class="school-menu-label" for="schoolPick">Child / school</label><select id="schoolPick" class="school-menu" onchange="schPick(this.value)">${S.schl.map(x=>`<option value="${x.id}" ${x.id==SCH.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div>`:S.schl.length?`<div class="badge" style="margin-top:8px">${esc(S.schl[0].n)}</div>`:""}`;
@@ -1272,7 +1275,7 @@ function remHtml(){
   var all=remItems(),rt=V2.rt,up=all.filter(x=>x.d>=0),od=all.filter(x=>x.d<0),dn=S.rmd.filter(x=>x.dn);
   var row=x=>`<div class="item"><span style="font-size:20px;flex:none">${x.ic}</span><span><b>${esc(x.t)}</b><br><small>${esc(x.sub)}</small></span>${remChip(x)}${x.c?`<button class="ghost" onclick="rmdDone('${x.c}',true)">✓</button><button class="x" onclick="del('rmd','${x.c}')">✕</button>`:`<button class="ghost" onclick="${x.g||""}">Open</button>`}</div>`;
   var l=rt=="up"?up.map(row):rt=="od"?od.map(row):dn.map(x=>`<div class="item done"><span style="font-size:20px;flex:none">⏰</span><span><b>${esc(x.t)}</b><br><small>${fdl(x.date)}</small></span><button class="ghost" onclick="rmdDone('${x.id}',false)">↺</button><button class="x" onclick="del('rmd','${x.id}')">✕</button></div>`);
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0;display:flex;align-items:center;gap:8px;font-size:20px">${ic("rem")} Reminders</h2><button class="fab" onclick="rmdForm()">+</button></div><small>Shared by both of you. Reminders show inside the app.</small><div class="chips"><button class="${rt=="up"?"":"off"}" onclick="V2.rt='up';render()">Upcoming ${up.length}</button><button class="${rt=="od"?"":"off"}" onclick="V2.rt='od';render()">Overdue ${od.length}</button><button class="${rt=="dn"?"":"off"}" onclick="V2.rt='dn';render()">Done ${dn.length}</button></div><div class="card" style="margin-top:12px">${l.length?l.join(""):'<div class="empty">Nothing here 😺</div>'}</div>`}
+  return `<div class="page-head"><div><h2>${ic("rem")} Reminders</h2><small>Shared by both of you. Reminders show inside the app.</small></div><button class="fab" onclick="rmdForm()">+</button></div><div class="chips"><button class="${rt=="up"?"":"off"}" onclick="V2.rt='up';render()">Upcoming ${up.length}</button><button class="${rt=="od"?"":"off"}" onclick="V2.rt='od';render()">Overdue ${od.length}</button><button class="${rt=="dn"?"":"off"}" onclick="V2.rt='dn';render()">Done ${dn.length}</button></div><div class="card" style="margin-top:12px">${l.length?l.join(""):'<div class="empty">Nothing here 😺</div>'}</div>`}
 function rmdForm(){showSheet(`<h2>New reminder</h2><label>What to remember</label><input id="rm_t" maxlength="120"><div class="row"><div style="flex:1"><label>Date</label><input id="rm_d" type="date" value="${todayStr()}"></div><div style="flex:1"><label>Time</label><input id="rm_tm" type="time"></div></div><label>For</label><select id="rm_w"><option value="">Both of us</option><option value="1">${esc(S.cfg.n1)}</option><option value="2">${esc(S.cfg.n2)}</option></select><div class="row" style="margin-top:16px"><button class="out" onclick="closeSheet()">Cancel</button><button onclick="rmdSave()">Save</button></div>`)}
 function rmdSave(){var t=$("rm_t").value.trim(),d=$("rm_d").value,w=$("rm_w").value;if(!db||!canWrite)return;if(!t||!okD(d)){msg("Please fill in what and when 💙");return}
   run(db.doc("rmd/"+uid()).set({t:t.slice(0,120),date:d,time:$("rm_tm").value||"",w:w=="1"||w=="2"?w:"",dn:false,ts:Date.now()}));closeSheet()}
@@ -1322,7 +1325,7 @@ function taxHtml(){
   var pc=w=>{var tot=cl.filter(x=>x.who==w).reduce(sumA,0);
     return `<div style="flex:1;min-width:150px;background:var(--tile);border-radius:14px;padding:10px"><div style="font-size:15px;font-weight:500">${esc(who(w))}</div><small>${fm(tot)} claimed</small>`+Object.keys(TXC).filter(c=>c!="other"&&(["lifestyle","sports","tourism","medical"].indexOf(c)>-1||txUsed(w,c,y)>0)).map(c=>{var u=txUsed(w,c,y),l=txLim(c),p=l?Math.min(100,Math.round(u/l*100)):0;
       return `<div style="font-size:11px;display:flex;justify-content:space-between;margin-top:8px"><span>${TXC[c][0]}</span><span>${Number(u).toLocaleString()} / ${Number(l).toLocaleString()}</span></div><div style="height:6px;background:var(--accent2);border-radius:4px;margin-top:3px"><div style="width:${p}%;height:6px;background:${u>l?"#e24b4a":"var(--deep)"};border-radius:4px"></div></div>`}).join("")+`</div>`};
-  return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:8px"><div><h2 style="margin:0;display:flex;align-items:center;gap:8px;font-size:20px">${ic("tax")} Tax claims</h2><small>YA ${y} · spending 1 Jan to 31 Dec ${y} · file in ${+y+1}</small></div><div style="display:flex;gap:6px"><button class="ghost" onclick="txYear(-1)">‹</button><button class="ghost" onclick="txYear(1)">›</button><button class="fab" onclick="txForm()">+</button></div></div>`
+  return `<div class="page-head"><div><h2>${ic("tax")} Tax claims</h2><small>YA ${y} · spending 1 Jan to 31 Dec ${y} · file in ${+y+1}</small></div><div style="display:flex;gap:6px"><button class="ghost" onclick="txYear(-1)">‹</button><button class="ghost" onclick="txYear(1)">›</button><button class="fab" onclick="txForm()">+</button></div></div>`
   +(du?`<a class="lnk" href="${esc(du)}" target="_blank" rel="noopener noreferrer">📁 Open receipts folder</a>`:`<button class="out" style="margin-top:8px" onclick="msg('Add your Drive folder link in Tax settings below 💙')">📁 Receipts folder (not set)</button>`)
   +(cl.length?`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Receipts saved</b><span>${sv.length} of ${cl.length}</span></div><div class="bar" style="margin:8px 0"><i style="width:${Math.round(sv.length/cl.length*100)}%"></i></div>${first?`<small>Find this receipt first</small><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(first.t)}</b> ${fm(first.a)}<br><small>${fd(first.date)} · ${esc(who(first.who))}</small></span><button onclick="txMarkSaved('${first.id}')">Mark receipt saved</button></div>`:'<small>All receipts saved 💙</small>'}</div>`:"")
   +(sug.length?`<div class="card" style="background:#fff1b0;color:#2b3a4a"><h2 style="color:inherit">Maybe claimable</h2><small style="color:inherit">Spotted in your spending by keywords. You decide.</small>`+sug.slice(0,5).map(z=>`<div style="background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px"><div style="display:flex;justify-content:space-between"><span>${esc(z.t)} · ${fd(z.date)}</span><b>${fm(z.a)}</b></div><div style="font-size:11px;margin:2px 0 6px">Looks like ${esc(TXC[z.cat][0])}</div><div class="row"><button onclick="txClaim('${z.sid}')">Claim</button><button class="out" onclick="txNot('${z.sid}')">Not claimable</button></div></div>`).join("")+(sug.length>5?`<small style="color:inherit">${sug.length-5} more after you decide on these</small>`:"")+`</div>`:"")
@@ -1367,7 +1370,7 @@ function kidsHtml(){
   var y=String(new Date().getFullYear()),ks=S.kid;
   if(V2.ks){var k=ks.find(z=>z.id==V2.ks);if(k)return kidDetail(k,y);V2.ks=null}
   var tot=ks.reduce((z,k)=>z+kidExp(k,y).reduce(sumA,0),0);
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><h2 style="margin:0;display:flex;align-items:center;gap:8px;font-size:20px">${ic("kids")} Kids</h2><button class="fab" onclick="kidForm()">+</button></div><small>Our little ones</small>`
+  return `<div class="page-head"><div><h2>${ic("kids")} Kids</h2><small>Our little ones</small></div><button class="fab" onclick="kidForm()">+</button></div>`
   +`<div class="card"><h2>Family overview</h2><div class="chips" style="margin-top:0"><span class="badge">${esc(S.cfg.n1)}</span><span class="badge">${esc(S.cfg.n2)}</span>${ks.map(k=>`<span class="badge" style="background:#e3daf7;color:#3c2f7a">${esc(k.n)}${kidAge(k.dob)?", "+kidAge(k.dob):""}</span>`).join("")}</div><div style="background:var(--tile);border-radius:12px;padding:10px;margin-top:10px"><small>Kids' expenses this year</small><br><b style="font-size:20px">${fm(tot)}</b></div></div>`
   +(ks.length?ks.map(k=>`<div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer" onclick="V2.ks='${k.id}';render()">${kidAv(k,64)}<div style="flex:1"><b style="font-size:16px">${esc(k.n)}</b><br><small>${esc(kidAge(k.dob))}${kidSch(k).length?" · "+esc(kidSch(k).join(", ")):""}</small><br><small>${fm(kidExp(k,y).reduce(sumA,0))} this year</small></div></div>`).join(""):'<div class="card"><div class="empty">No children yet 😺 Tap + to add one.</div></div>')}
 function kidDetail(k,y){var l=kidExp(k,y).sort((a,b)=>xd(b).localeCompare(xd(a)));
@@ -1390,9 +1393,9 @@ function v2Refresh(){var y=window.scrollY,keep={};Array.prototype.forEach.call(d
   for(var i in keep){var e=$(i);if(e){if(e.type=="checkbox")e.checked=keep[i];else e.value=keep[i]}}window.scrollTo(0,y)}
 /* ---- verse card (school dashboard) ---- */
 function verseCard(v){
-  if(!v)return `<div class="card" style="text-align:center;border:1.5px dashed var(--accent)"><small>Ayat Al-Quran akan muncul di sini. Tambah ayat di Settings (bertukar setiap 3 jam).</small></div>`;
-  var m=/^(.*?)\s*\((\d{1,3}:\d{1,3}(?:[-–]\d{1,3})?)\)\s*$/.exec(v),tx=(m?m[1]:v).replace(/^["“”']+|["“”']+$/g,""),rf=m?m[2]:"";
-  return `<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:var(--accent2);color:var(--deep);text-align:center;font-size:11px;letter-spacing:1.2px;padding:6px 8px;font-weight:600">AYAT HARI INI</div><div style="padding:12px 15px;text-align:center;color:var(--ink)"><div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:16px;line-height:1.5">“${esc(tx)}”</div>${rf?`<div style="color:var(--soft);font-size:11px;font-weight:500;margin-top:8px">Al-Quran ${esc(rf)} · terjemahan</div>`:""}</div></div>`}
+  if(!v)return `<div class="card" style="text-align:center;border:1.5px dashed var(--accent)"><small>Loading Today Verse…</small></div>`;
+  var ref=String(v.surah||"Surah").toUpperCase()+" "+v.surahNo+":"+v.ayah;
+  return `<div class="today-verse" style="background:var(--card);border:1.5px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:var(--accent2);color:var(--deep);text-align:center;font-size:11px;letter-spacing:1.2px;padding:6px 8px;font-weight:600">TODAY VERSE</div><div style="padding:12px 15px;text-align:center;color:var(--ink)"><div class="today-verse-text">“${esc(v.text)}”</div><div class="today-verse-ref">${esc(ref)}</div></div></div>`}
 
 /* ===================== V3 (added): timetable download as photo, PDF, Excel ===================== */
 var TT={d:"p1",c:true,t:true,cu:false},FONT="'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif";
@@ -1522,7 +1525,7 @@ var ICN={"plain": {"home": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAA
 Object.keys(ICN.plain).forEach(function(k){A[k]=ICN.plain[k]});
 var AF=ICN.framed,BELLIMG=ICN.bell;
 function evCd(e){var t=todayStr(),s=daysLeft(e.date);if(e.end&&e.end>e.date&&e.date<=t&&e.end>=t){var n=daysLeft(e.end);return n==0?"Last day today":"Ongoing · "+n+" day"+(n==1?"":"s")+" left"}if(s<=0)return"Today";return s==1?"Tomorrow":"in "+s+" days"}
-function homeEvRow(e){return `<div class="item" style="padding:8px 0"><span><b>${esc(e.t)}</b><br><small>${evCd(e)}</small></span><button class="editbtn" aria-label="Edit" title="Edit" onclick="homeEdit('${e.id}')"><span aria-hidden="true">›</span></button></div>`}
+function homeEvRow(e){return `<div class="item ev-item"><div class="ev-main"><b class="ev-title">${esc(e.t)}</b><small class="ev-meta">${e.time?esc(e.time)+" · ":""}${e.loc?"📍 "+esc(e.loc)+" · ":""}${evCd(e)}</small>${evResponse(e,0)}</div><button class="editbtn" aria-label="Edit" title="Edit" onclick="homeEdit('${e.id}')"><span aria-hidden="true">›</span></button></div>`}
 function homeEdit(id){var e=S.events.find(z=>z.id==id);if(!e)return;if(okD(e.date))sel=e.date;var d=new Date(sel+"T00:00:00");cm={y:d.getFullYear(),m:d.getMonth()};go("events");setTimeout(function(){editEvent(id)},50)}
 /* ---- timetable import (paste a list made from a photo or PDF) ---- */
 var TDM={mon:1,monday:1,isnin:1,"1":1,tue:2,tuesday:2,selasa:2,"2":2,wed:3,wednesday:3,rabu:3,"3":3,thu:4,thursday:4,khamis:4,"4":4,fri:5,friday:5,jumaat:5,"5":5,sat:6,saturday:6,sabtu:6,"6":6,sun:7,sunday:7,ahad:7,"7":7};
