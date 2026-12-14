@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob: data:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob: data:; connect-src 'self' https://ewmpspjmzocrkszzvchv.supabase.co https://ntfy.sh https://api.alquran.cloud; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teratak NHMA</title>
 <meta name="theme-color" content="#bfe1fb">
@@ -48,7 +48,7 @@ input[type=color]{height:44px;padding:4px}
 nav{position:fixed;left:0;top:0;bottom:0;width:min(84vw,330px);max-width:330px;background:var(--card);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:18px 12px calc(24px + env(safe-area-inset-bottom,0px));border-radius:0 24px 24px 0;border:1.5px solid var(--accent2);box-shadow:8px 0 30px rgba(40,70,110,.18);z-index:10002;transform:translateX(-110%);transition:transform .22s ease;margin:0}nav.open{transform:translateX(0)}
 #navShade{position:fixed;inset:0;background:rgba(15,30,48,.42);z-index:10001;display:none}#navShade.show{display:block}
 nav .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:500;font-size:17px;color:var(--ink)}nav .brand img{width:42px;height:42px;border-radius:12px}
-nav button.tb{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;padding:9px 12px;border-radius:16px;min-width:0;width:100%;margin-bottom:3px;color:var(--ink);font-weight:400;flex:none}nav button.tb .ic{width:32px;height:32px;margin:0;flex:none}nav button.tb.on{background:var(--tile);color:var(--ink)}nav button.tb .bd{position:static;margin-left:auto}nav .who{display:block;margin-top:auto;font-size:12px;color:var(--soft);padding:10px 12px;background:var(--tile);border-radius:14px}nav .mb{display:none!important}nav .tb.sx{display:flex!important}
+nav button.tb{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;padding:9px 12px;border-radius:16px;min-width:0;width:100%;margin-bottom:3px;color:var(--ink);font-weight:400;flex:none}nav button.tb .ic{width:32px;height:32px;margin:0;flex:none}nav button.tb.on{background:var(--tile);color:var(--ink)}nav button.tb .bd{position:static;margin-left:auto}nav .who{display:block;margin-top:0;font-size:12px;color:var(--soft);padding:10px 12px;background:var(--tile);border-radius:14px}.nav-footer{margin-top:auto;display:flex;flex-direction:column;gap:18px;padding:0 4px 4px}.nav-logout{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--accent2);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500}.nav-logout span{font-size:19px;line-height:1}nav .mb{display:none!important}nav .tb.sx{display:flex!important}
 nav button{flex:0 0 auto;min-width:62px;background:none;color:var(--soft);font-size:10.5px;padding:5px 4px;border-radius:18px;position:relative}
 nav button .ic{width:30px;height:30px;display:block;margin:0 auto 2px;vertical-align:baseline}
 nav button.on{background:var(--tile);color:var(--ink)}
@@ -78,7 +78,7 @@ nav button.on{background:var(--tile);color:var(--ink)}
 .sticky small{color:inherit;opacity:.7;font-size:10.5px}
 .bis{margin-top:20px;font-family:Amiri,'Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;font-size:27px;line-height:1.9;text-align:center;color:var(--deep);direction:rtl;border:1.5px solid var(--accent);border-radius:30px;padding:6px 10px;background:var(--card);box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6.5px var(--accent2),0 6px 16px rgba(80,120,170,.13)}
 .cattodo{display:flex;gap:10px;align-items:flex-start;margin-top:22px}.page-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:12px 16px;border-radius:24px;border:1.5px solid var(--accent2);background:var(--card);box-shadow:0 6px 16px rgba(80,120,170,.13)}.page-head h2{margin:0!important;font-size:20px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.25}.page-head small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}#app>.card:first-child>h2,#app>.card:first-child .school-head h2{font-size:20px;color:var(--ink)!important;font-weight:600;line-height:1.25}#app>.card:first-child>h2{margin-bottom:12px}
-.catbox{position:relative;width:46%;flex:none;align-self:flex-start;filter:drop-shadow(0 8px 6px rgba(60,80,110,.18));animation:catIdle 3.8s ease-in-out infinite;transform-origin:50% 90%}@keyframes catIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.catbox{position:relative;width:46%;flex:none;align-self:flex-start;filter:drop-shadow(0 8px 6px rgba(60,80,110,.18));animation:catIdle 3.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes catIdle{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-3px) scale(1.012)}70%{transform:translateY(-1px) scale(1)}}.today-verse-text{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.today-verse-ref{color:var(--soft);font-size:10.5px;font-weight:500;margin-top:8px;letter-spacing:.3px}
 .catbox img{display:block;width:100%}.catbox img.bow{position:absolute;left:0;top:0;filter:var(--ribf)}
 .gin{flex:1;padding:8px;border-radius:22px;background:repeating-conic-gradient(var(--accent2) 0% 25%,var(--tile) 0% 50%) 50%/12px 12px;border:1.5px solid var(--accent);box-shadow:0 6px 16px rgba(80,120,170,.15);position:relative;align-self:stretch}
 .gin .in{background:var(--card);border-radius:16px;padding:10px 12px;height:100%}
@@ -129,7 +129,7 @@ nav .brand,nav .who{display:flex}
 .mgrid .ic{width:42px;height:42px;display:block;margin:0 auto 4px}
 @media (min-width:900px){
  main{max-width:1100px;padding:24px 28px 60px}
- main.hw{max-width:1900px}
+ main.hw{max-width:1800px;width:calc(100% - 32px)}
  .hcols{column-count:2;column-gap:24px}
  .hcols>*{break-inside:avoid}
  #vbody{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
@@ -167,7 +167,7 @@ a.lnk{display:inline-block;text-decoration:none;background:var(--card);color:var
  main{max-width:1100px}
  main.hw{max-width:1900px}
  .hcols{column-count:auto;column-width:340px;column-gap:22px}
- main.wd{max-width:1500px}
+ main.wd{max-width:1600px;width:calc(100% - 32px)}
  main.wd #app{column-width:430px;column-gap:22px}
  main.wd #app>*{break-inside:avoid}
 }
@@ -325,7 +325,7 @@ async function start(){
   started=true;COLS.forEach(sub);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)S.cfg=Object.assign(S.cfg,s.data());resolveMe();if(tab!="fam")render()});
   setInterval(()=>{if(!document.hidden)fetchAll().catch(()=>{})},5000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchAll().catch(()=>{})});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){fetchAll().catch(()=>{});loadQuranVerse()}});setInterval(()=>loadQuranVerse(),60000);loadQuranVerse();
 }
 function myId(){try{var p=sess.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(p)).sub}catch(e){return null}}
 async function claim(v){var id=myId();if(!id||!db)return;me=v;S.cfg["u"+v]=id;try{localStorage.setItem("cozyme",v)}catch(e){}var o={};o["u"+v]=id;
@@ -565,7 +565,7 @@ var cnt=a=>a.filter(x=>x.d).length+"/"+a.length;
 var P4=["home","tasks","events","groc"];
 function buildNav(){
   var n=$("nav");
-  if(!n.querySelector(".tb")){n.innerHTML=`<div class="brand"><img src="${BRAND}" alt=""><span>Teratak NHMA</span></div>`+TABS.map(t=>`<button class="tb ${P4.includes(t[0])?"p4":"sx"}" data-t="${t[0]}" onclick="go('${t[0]}');closeNav()">${ic(t[0])}<span>${t[1]}</span>${t[0]=="chat"?'<i id="cb" class="bd"></i>':''}</button>`).join("")+`<button class="mb" data-t="more" onclick="moreSheet()"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="var(--accent2)"/><circle cx="9" cy="15" r="2.2" fill="var(--deep)"/><circle cx="15" cy="15" r="2.2" fill="var(--deep)"/><circle cx="21" cy="15" r="2.2" fill="var(--deep)"/></svg><span>More</span><i id="cb2" class="bd"></i></button><div class="who"></div>`}
+  if(!n.querySelector(".tb")){n.innerHTML=`<div class="brand"><img src="${BRAND}" alt=""><span>Teratak NHMA</span></div>`+TABS.map(t=>`<button class="tb ${P4.includes(t[0])?"p4":"sx"}" data-t="${t[0]}" onclick="go('${t[0]}');closeNav()">${ic(t[0])}<span>${t[1]}</span>${t[0]=="chat"?'<i id="cb" class="bd"></i>':''}</button>`).join("")+`<button class="mb" data-t="more" onclick="moreSheet()"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="var(--accent2)"/><circle cx="9" cy="15" r="2.2" fill="var(--deep)"/><circle cx="15" cy="15" r="2.2" fill="var(--deep)"/><circle cx="21" cy="15" r="2.2" fill="var(--deep)"/></svg><span>More</span><i id="cb2" class="bd"></i></button><div class="nav-footer"><div class="who"></div><button class="nav-logout" onclick="logout()"><span aria-hidden="true">↪</span> Log out</button></div>`}
   Array.prototype.forEach.call(n.querySelectorAll(".tb"),b=>{var k=b.getAttribute("data-t"),on=k==tab,im=b.querySelector("img.ic");b.classList.toggle("on",on);if(im){var u=on&&AF[k]?AF[k]:ICONS[k];if(im.getAttribute("src")!==u)im.setAttribute("src",u)}});
   var mb=n.querySelector(".mb");if(mb)mb.classList.toggle("on",!P4.includes(tab));
   var w=n.querySelector(".who");if(w)w.textContent=me?"Signed in as "+who(me):"";
@@ -943,11 +943,11 @@ function mapLink(s){var u=(s.mp||"").trim();try{var x=new URL(u);if(x.protocol==
 function thumbS(x){if(!isU(x.rid))return "";if(x.pt=="pdf")return `<button type="button" class="ghost" style="padding:5px 8px;font-size:11px;flex:none" onclick="viewR('${x.rid}')">📄 PDF</button>`;return x.th&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.th)?`<img class="thumb" src="${x.th}" alt="photo" onclick="viewR('${x.rid}')">`:""}
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var localMs=()=>Date.now()-new Date().getTimezoneOffset()*60000;
-function verse(){
-  var L=((S.sset[0]||{}).verses||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length)return "";
-  var slot=Math.floor(localMs()/10800000),n=L.length,o=L.map((_,i)=>i),r=rnd(Math.floor(slot/n)+12345);
-  for(var i=n-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}
-  return L[o[slot%n]]}
+var QV=null,QV_SLOT=-1;
+function verse(){if(QV&&QV_SLOT===Math.floor(localMs()/10800000))return QV;try{var q=JSON.parse(localStorage.getItem("teratakQuranVerse")||"null");if(q&&q.slot===Math.floor(localMs()/10800000)){QV=q;QV_SLOT=q.slot;return q}}catch(e){}return null}
+async function loadQuranVerse(force){var slot=Math.floor(localMs()/10800000);if(!force&&verse())return;var best=null;for(var i=0;i<24;i++){try{var no=1+Math.floor(Math.random()*6236),res=await fetch("https://api.alquran.cloud/v1/ayah/"+no+"/ms.basmeih",{cache:"no-store"}),j=await res.json(),d=j&&j.data;if(!res.ok||!d||!d.text||!d.surah)continue;var item={slot:slot,text:String(d.text).trim(),surah:String(d.surah.englishName||"Surah"),surahNo:d.surah.number,ayah:d.numberInSurah};if(!best||item.text.length<best.text.length)best=item;if(item.text.length<=250)break}catch(e){}}
+if(best){QV=best;QV_SLOT=slot;try{localStorage.setItem("teratakQuranVerse",JSON.stringify(best))}catch(e){}if(tab==="school"&&SCH.sub==="dash")render()}else if(!verse()&&tab==="school"&&SCH.sub==="dash")render()}
+
 var QS=[["Motherhood","You are not behind. You are raising a whole person, one ordinary day at a time."],["Motherhood","Tired hands and a full heart: that is what mothering looks like."],["Motherhood","The small things you do every day become the memories your children keep."],["Motherhood","Gentle, patient, present: you are already enough for them."],["Fatherhood","Showing up, again and again, is how a house becomes a home."],["Fatherhood","A father's calm teaches courage louder than any lecture."],["Fatherhood","Time with your children is the best investment you will ever make."],["Fatherhood","Strong fathers are the ones who listen first."],["Parenthood","Raising children together means sharing the load and doubling the joy."],["Parenthood","Perfect parents do not exist; loving, learning ones do."],["Parenthood","Every question your child asks is a chance to teach with kindness."],["Parenthood","Little footsteps follow where we walk, so walk with care."]];
 var quote=()=>QS[Math.floor(rnd(Math.floor(localMs()/864e5))()*QS.length)];
 /* ---- takwim ---- */
@@ -1148,7 +1148,7 @@ function noteHtml(){var l=mine("snote").slice().reverse();
 /* ---- settings ---- */
 function setHtml(){var v=(S.sset[0]||{}).verses||"",n=v.split("\n").filter(z=>z.trim()).length;
   return `<div class="card"><h2>🎨 School colours (this phone only)</h2>`+[["bg","Background"],["y","Takwim (school holiday)"],["p","Public holiday"]].map(r=>`<div class="row" style="align-items:center"><span style="flex:1">${r[1]}</span><input type="color" value="${SCOL[r[0]]}" oninput="schCol('${r[0]}',this.value,1)" onchange="schCol('${r[0]}',this.value,0)" style="width:90px"></div>`).join("")+`<div class="row"><button class="ghost" onclick="schColReset()">Reset</button></div></div>`
-  +`<div class="card"><h2>📖 Verses (Bahasa Melayu)</h2><small>One verse per line, with (surah:verse) at the end. A new one shows every 3 hours. ${n} saved.</small><textarea id="sverses" rows="8" maxlength="20000" placeholder="Terjemahan ayat… (30:21)" style="margin-top:8px">${esc(v)}</textarea><button style="margin-top:8px" onclick="schSaveVerses()">Save verses</button></div>`}
+  +`<div class="card"><h2>📖 Today Verse</h2><small>Terjemahan Bahasa Melayu (Basmeih). A short verse is selected from the complete 6,236-verse Quran and refreshed automatically every 3 hours.</small></div>`}
 function schCol(k,v,live){if(!okHex(v))return;SCOL[k]=v;try{localStorage.setItem("schcol",JSON.stringify(SCOL))}catch(e){}schBg();if(!live)schRefresh()}
 function schColReset(){SCOL={bg:"#dcebfb",y:"#fff1b0",p:"#cff0e0"};try{localStorage.removeItem("schcol")}catch(e){}schBg();schRefresh()}
 function schSaveVerses(){if(!db||!canWrite)return;var x=S.sset[0],d=Object.assign({},x||{},{verses:$("sverses").value.slice(0,20000)});delete d.id;if(!d.ts)d.ts=Date.now();run(db.doc("sset/"+(x?x.id:uid())).set(d));msg("Verses saved 💙")}
@@ -1392,9 +1392,9 @@ function v2Refresh(){var y=window.scrollY,keep={};Array.prototype.forEach.call(d
   for(var i in keep){var e=$(i);if(e){if(e.type=="checkbox")e.checked=keep[i];else e.value=keep[i]}}window.scrollTo(0,y)}
 /* ---- verse card (school dashboard) ---- */
 function verseCard(v){
-  if(!v)return `<div class="card" style="text-align:center;border:1.5px dashed var(--accent)"><small>Ayat Al-Quran akan muncul di sini. Tambah ayat di Settings (bertukar setiap 3 jam).</small></div>`;
-  var m=/^(.*?)\s*\((\d{1,3}:\d{1,3}(?:[-–]\d{1,3})?)\)\s*$/.exec(v),tx=(m?m[1]:v).replace(/^["“”']+|["“”']+$/g,""),rf=m?m[2]:"";
-  return `<div style="background:var(--card);border:1.5px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:var(--accent2);color:var(--deep);text-align:center;font-size:11px;letter-spacing:1.2px;padding:6px 8px;font-weight:600">AYAT HARI INI</div><div style="padding:12px 15px;text-align:center;color:var(--ink)"><div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:16px;line-height:1.5">“${esc(tx)}”</div>${rf?`<div style="color:var(--soft);font-size:11px;font-weight:500;margin-top:8px">Al-Quran ${esc(rf)} · terjemahan</div>`:""}</div></div>`}
+  if(!v)return `<div class="card" style="text-align:center;border:1.5px dashed var(--accent)"><small>Loading Today Verse…</small></div>`;
+  var ref=String(v.surah||"Surah").toUpperCase()+" "+v.surahNo+":"+v.ayah;
+  return `<div class="today-verse" style="background:var(--card);border:1.5px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 16px rgba(80,120,170,.13)"><div style="background:var(--accent2);color:var(--deep);text-align:center;font-size:11px;letter-spacing:1.2px;padding:6px 8px;font-weight:600">TODAY VERSE</div><div style="padding:12px 15px;text-align:center;color:var(--ink)"><div class="today-verse-text">“${esc(v.text)}”</div><div class="today-verse-ref">${esc(ref)}</div></div></div>`}
 
 /* ===================== V3 (added): timetable download as photo, PDF, Excel ===================== */
 var TT={d:"p1",c:true,t:true,cu:false},FONT="'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif";
